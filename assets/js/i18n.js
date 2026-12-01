@@ -23,7 +23,7 @@ window.I18N = (function () {
     zh: {
       doc_title: '全球黄页 · 优质网站导航与口碑库',
       doc_title_neo: '全球黄页 NEO · 优质网站导航与口碑库',
-      nav_dir: '网站目录', nav_stats: '数据统计', nav_prot: '防刷机制', nav_faq: '常见问题',
+      nav_mech: '机械工具箱', nav_dir: '网站目录', nav_stats: '数据统计', nav_prot: '防刷机制', nav_faq: '常见问题',
       search_ph: '搜索网站名称、域名或用途…', search_btn: '搜索',
       hero_kicker: '已收录 <b id="statSites">{n}</b> 个全球站点',
       hero_kicker_neo: 'NEO EDITION · 已收录 <b id="statSites">{n}</b> 个全球站点',
@@ -134,7 +134,7 @@ window.I18N = (function () {
     en: {
       doc_title: 'Global Yellow Pages · Trusted Website Directory & Reviews',
       doc_title_neo: 'Global Yellow Pages NEO · Trusted Website Directory & Reviews',
-      nav_dir: 'Directory', nav_stats: 'Statistics', nav_prot: 'Anti-abuse', nav_faq: 'FAQ',
+      nav_mech: 'Toolkit', nav_dir: 'Directory', nav_stats: 'Statistics', nav_prot: 'Anti-abuse', nav_faq: 'FAQ',
       search_ph: 'Search site name, domain or purpose…', search_btn: 'Search',
       hero_kicker: 'Indexing <b id="statSites">{n}</b> top sites worldwide',
       hero_kicker_neo: 'NEO EDITION · Indexing <b id="statSites">{n}</b> top sites worldwide',
@@ -269,7 +269,7 @@ window.I18N = (function () {
     ja: {
       doc_title: '世界のイエローページ \u00b7 信頼できるサイトディレクトリ',
       doc_title_neo: '世界のイエローページ NEO \u00b7 信頼できるサイトディレクトリ',
-      nav_dir: 'サイト一覧', nav_stats: '投票データ', nav_prot: '不正防止', nav_faq: 'よくある質問',
+      nav_mech: '機械ツール', nav_dir: 'サイト一覧', nav_stats: '投票データ', nav_prot: '不正防止', nav_faq: 'よくある質問',
       search_ph: 'サイト名・ドメイン・用途で検索\u2026', search_btn: '検索',
       hero_kicker: '世界の優良サイト <b id="statSites">{n}</b> 件を収録',
       hero_kicker_neo: 'NEO EDITION \u00b7 世界の優良サイト <b id="statSites">{n}</b> 件を収録',
@@ -404,7 +404,7 @@ window.I18N = (function () {
     ko: {
       doc_title: '세계 옐로페이지 \u00b7 신뢰할 수 있는 사이트 디렉터리',
       doc_title_neo: '세계 옐로페이지 NEO \u00b7 신뢰할 수 있는 사이트 디렉터리',
-      nav_dir: '사이트 목록', nav_stats: '투표 통계', nav_prot: '어뷰징 방지', nav_faq: '자주 묻는 질문',
+      nav_mech: '기계 툴박스', nav_dir: '사이트 목록', nav_stats: '투표 통계', nav_prot: '어뷰징 방지', nav_faq: '자주 묻는 질문',
       search_ph: '사이트 이름\u00b7도메인\u00b7용도로 검색\u2026', search_btn: '검색',
       hero_kicker: '전 세계 우수 사이트 <b id="statSites">{n}</b>곳 수록',
       hero_kicker_neo: 'NEO EDITION \u00b7 전 세계 우수 사이트 <b id="statSites">{n}</b>곳 수록',
@@ -591,6 +591,7 @@ window.I18N = (function () {
     setEl(document.querySelector('.hero-sub'), IS_NEO ? 'hero_sub_neo' : 'hero_sub');
 
     var MAP = [
+      ['.topnav a[href="#mechSec"]', 'nav_mech'],
       ['.topnav a[href="#catSection"]', 'nav_dir'],
       ['.topnav a[href="#stats"]', 'nav_stats'],
       ['.topnav a[href="#protection"]', 'nav_prot'],
