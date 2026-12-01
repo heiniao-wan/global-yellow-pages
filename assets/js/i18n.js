@@ -699,6 +699,13 @@ window.I18N = (function () {
         var txt = el.getAttribute('data-' + lang) || el.getAttribute('data-zh') || '';
         if (txt) el.textContent = txt;
       });
+
+      /* 机械工具箱区块：标题、说明、16 张卡片的名称与括注、入口按钮
+         均由 gen-blocks.py 输出 data-zh/en/ja/ko，这里统一按当前语言替换 */
+      document.querySelectorAll('.mech [data-zh]').forEach(function (el) {
+        var txt = el.getAttribute('data-' + lang) || el.getAttribute('data-zh') || '';
+        if (txt) el.textContent = txt;
+      });
     })();
   }
 
