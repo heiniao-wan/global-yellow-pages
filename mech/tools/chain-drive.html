@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>链传动选型（滚子链）· 机械非标自动化设计计算</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f7f4f0; color: #3a342e; line-height: 1.6; }
+  header { background: linear-gradient(135deg, #ff7a3c 0%, #e8442b 100%); color: #fff; padding: 22px 28px; text-align: center; }
+  header h1 { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  header p { font-size: 13px; opacity: .92; margin-top: 6px; }
+  .back { display: inline-block; margin: 14px 0 0 28px; padding: 10px 20px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 8px; box-shadow: 0 3px 10px rgba(232,68,43,.35); }
+  .back:hover { filter: brightness(1.05); }
+  .wrap { max-width: 1000px; margin: 18px auto 40px; padding: 0 18px; }
+  .panel { background: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 2px 14px rgba(0,0,0,.05); }
+  .panel h2 { font-size: 17px; color: #b3352b; margin-bottom: 16px; border-left: 5px solid #ff7a3c; padding-left: 12px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .form-grid .wide { grid-column: 1 / -1; }
+  label { display: block; font-size: 12px; color: #7a6f60; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #e3d8c8; border-radius: 8px; font-size: 14px; background: #fffdf9; }
+  input:focus, select:focus { outline: none; border-color: #ff7a3c; }
+  .btn { margin-top: 16px; padding: 11px 26px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color:#fff; border: none;
+    border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(232,68,43,.3); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.gray { background: linear-gradient(135deg,#9a9389,#716a60); }
+  .fig { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px; margin: 4px 0 8px; text-align: center; }
+  .fig figcaption { font-size: 12px; color: #7a6f60; margin-top: 8px; }
+  .result { margin-top: 16px; background: #fbf6ef; border-radius: 10px; padding: 14px 16px; }
+  .result table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .result th, .result td { border: 1px solid #ecdfcc; padding: 7px 9px; text-align: left; }
+  .result th { background: #f3e7d6; color: #6b5d4c; font-weight: 700; }
+  .result td.val { font-weight: 700; color: #2a2a2a; text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: #1f8a4c; font-weight: 700; }
+  .ng { color: #e8442b; font-weight: 700; }
+  .note { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #7a6f60; line-height: 1.9; margin-top: 16px; }
+  .note b { color: #b3352b; }
+  .star { color: #e8a200; }
+  .small { font-size: 11px; color: #a89b88; margin-top: 4px; }
+  footer { text-align: center; font-size: 12px; color: #a89b88; padding: 20px; }
+  footer a { color: #b3352b; }
+</style>
+<!-- ANALYTICS:START -->
+<script defer src="/assets/js/analytics.js"></script>
+<!-- ANALYTICS:END -->
+</head>
+<body>
+<header>
+  <h1>⛓️ 链传动选型（滚子链）</h1>
+  <p>设计功率 Pd=K_A·P · 链速 v=z₁n₁p/60000 · 链节数圆整偶数 · 中心距精确式 · 额定功率校核 · 内置 11 种滚子链并自动推荐最小节距</p>
+</header>
+<a class="back" href="../index.html">← 返回工具集</a>
+
+<div class="wrap">
+
+  <!-- 面板① 工况参数 -->
+  <div class="panel">
+    <h2>① 工况参数与链号</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 300" width="680" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="链传动布置示意图">
+        <!-- 链条闭环（上切线 → 大链轮弧 → 下切线 → 小链轮弧） -->
+        <path d="M158,126 L466,104 A56,56 0 1,1 466,216 L158,194 A34,34 0 0,1 158,126 Z"
+              fill="#f6ddc8" stroke="#c87a4a" stroke-width="2"/>
+        <!-- 上直段链节（节距刻线） -->
+        <line x1="180" y1="124.5" x2="180" y2="133.5" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="210" y1="122.4" x2="210" y2="131.4" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="240" y1="120.2" x2="240" y2="129.2" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="270" y1="118.1" x2="270" y2="127.1" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="300" y1="116.0" x2="300" y2="125.0" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="330" y1="113.8" x2="330" y2="122.8" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="360" y1="111.7" x2="360" y2="120.7" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="390" y1="109.6" x2="390" y2="118.6" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="420" y1="107.5" x2="420" y2="116.5" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="445" y1="105.7" x2="445" y2="114.7" stroke="#c87a4a" stroke-width="1.4"/>
+        <!-- 下直段链节 -->
+        <line x1="180" y1="195.5" x2="180" y2="186.5" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="210" y1="197.7" x2="210" y2="188.7" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="240" y1="199.8" x2="240" y2="190.8" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="270" y1="202.0" x2="270" y2="193.0" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="300" y1="204.1" x2="300" y2="195.1" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="330" y1="206.3" x2="330" y2="197.3" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="360" y1="208.4" x2="360" y2="199.4" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="390" y1="210.6" x2="390" y2="201.6" stroke="#c87a4a" stroke-width="1.4"/>
+        <line x1="420" y1="212.7" x2="420" y2="203.7" stroke="#c87a4a" stroke-width="1.4"/>
+        <!-- 直段滚子 -->
+        <circle cx="195" cy="129.5" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="255" cy="125.2" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="315" cy="121.3" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="375" cy="117.5" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="435" cy="113.6" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="195" cy="200.0" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="255" cy="203.9" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="315" cy="207.8" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="375" cy="211.6" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <circle cx="435" cy="215.4" r="3.5" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.2"/>
+        <!-- 小链轮（齿圈虚线 + 轮毂） -->
+        <circle cx="160" cy="160" r="30" fill="none" stroke="#b98a5f" stroke-width="4" stroke-dasharray="4 5"/>
+        <circle cx="160" cy="160" r="8" fill="#f3e7d6" stroke="#b98a5f" stroke-width="1.5"/>
+        <text x="160" y="165" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">z₁</text>
+        <!-- 大链轮 -->
+        <circle cx="470" cy="160" r="50" fill="none" stroke="#b98a5f" stroke-width="4" stroke-dasharray="5 6"/>
+        <circle cx="470" cy="160" r="9" fill="#f3e7d6" stroke="#b98a5f" stroke-width="1.5"/>
+        <text x="470" y="165" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">z₂</text>
+        <!-- 链速箭头 -->
+        <line x1="250" y1="82" x2="330" y2="82" stroke="#e62e2e" stroke-width="4"/>
+        <polygon points="340,82 322,74 322,90" fill="#e62e2e"/>
+        <text x="290" y="70" font-size="12" font-weight="700" fill="#e62e2e" text-anchor="middle">链速 v (m/s)</text>
+        <!-- 中心距 a -->
+        <line x1="160" y1="160" x2="160" y2="268" stroke="#b3352b" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="470" y1="160" x2="470" y2="268" stroke="#b3352b" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="160" y1="268" x2="470" y2="268" stroke="#b3352b" stroke-width="1.2"/>
+        <line x1="160" y1="260" x2="160" y2="276" stroke="#b3352b" stroke-width="1.2"/>
+        <line x1="470" y1="260" x2="470" y2="276" stroke="#b3352b" stroke-width="1.2"/>
+        <text x="312" y="292" font-size="12" font-weight="700" fill="#b3352b" text-anchor="middle">中心距 a</text>
+        <!-- 公式提示 -->
+        <text x="20" y="30" font-size="12" fill="#7a6f60">链速 v = z₁·n₁·p / 60000（p 为节距 mm）</text>
+        <text x="20" y="48" font-size="12" fill="#7a6f60">链轮节圆直径 d = p / sin(180°/z)</text>
+        <text x="20" y="66" font-size="12" fill="#7a6f60">有效拉力 Fe = 1000P/v，压轴力 FQ = KQ·Fe</text>
+      </svg>
+      <figcaption>图 1　链传动布置（链条包绕主、从动链轮，节距 p 与齿数 z 决定节圆直径）</figcaption>
+    </div>
+    <div class="form-grid">
+      <div><label>传递功率 P (kW)</label><input id="cdP" type="text" value="7.5"></div>
+      <div><label>小链轮转速 n₁ (r/min)</label><input id="cdn1" type="text" value="970"></div>
+      <div><label>传动比 i = n₁/n₂（推荐 2~3.5，≤7）</label><input id="cdi" type="text" value="3.23"></div>
+      <div><label>初定中心距 a₀ (mm)，推荐 (30~50)p</label><input id="cda0" type="text" value="635"></div>
+      <div><label>小链轮齿数 z₁（留空 = 按 29−2i 自动并按链速修正）</label><input id="cdz1" type="text" value="25"></div>
+      <div><label>链条排数（多排承载 Km 倍）</label>
+        <select id="cdStr">
+          <option value="1">单排（Km=1.0，最常用）</option>
+          <option value="2">双排（Km=1.7）</option>
+          <option value="3">三排（Km=2.5）</option>
+        </select>
+      </div>
+      <div><label>压轴力系数 KQ</label>
+        <select id="cdKq">
+          <option value="1.2">1.2 — 水平传动（常用）</option>
+          <option value="1.15">1.15 — 水平传动、载荷平稳</option>
+          <option value="1.05">1.05 — 接近垂直布置</option>
+        </select>
+      </div>
+      <div><label>链号</label>
+        <select id="cdchain" class="wide" onchange="onChainChange()">
+          <option value="auto">自动选择（按设计功率与转速推荐最小节距链号）</option>
+          <option value="06B">06B（节距 9.525 mm，B 系列）</option>
+          <option value="08A">08A（节距 12.7 mm，A 系列）</option>
+          <option value="08B">08B（节距 12.7 mm，B 系列）</option>
+          <option value="10A">10A（节距 15.875 mm，A 系列）</option>
+          <option value="12A">12A（节距 19.05 mm，A 系列）</option>
+          <option value="16A">16A（节距 25.4 mm，A 系列）</option>
+          <option value="20A">20A（节距 31.75 mm，A 系列）</option>
+          <option value="24A">24A（节距 38.1 mm，A 系列）</option>
+          <option value="28A">28A（节距 44.45 mm，A 系列）</option>
+          <option value="32A">32A（节距 50.8 mm，A 系列）</option>
+          <option value="40A">40A（节距 63.5 mm，A 系列）</option>
+        </select>
+      </div>
+      <div class="wide"><label>工况系数 K_A（主动机平稳 × 从动机载荷特性；GB/T 18150 表值）</label>
+        <select id="cdKa" class="wide">
+          <option value="1.0">1.0 — 平稳：电动机带动发电机、均匀输送、离心泵（载荷平稳）</option>
+          <option value="1.1">1.1 — 平稳主动 + 轻微冲击从动：离心压缩机、均匀加载输送机</option>
+          <option value="1.3">1.3 — 平稳主动 + 中等冲击从动：搅拌机、多缸往复压缩机（常用）</option>
+          <option value="1.4">1.4 — 轻微冲击主动 + 平稳从动：偶有启停的输送、通风机</option>
+          <option value="1.5">1.5 — 轻微冲击主动 + 轻微冲击从动：机床主传动、一般机械</option>
+          <option value="1.7">1.7 — 轻微冲击主动 + 中等冲击从动：球磨机、木工机械</option>
+          <option value="1.8">1.8 — 中等冲击主动 + 平稳从动：往复泵、破碎机带均匀负载</option>
+          <option value="1.9">1.9 — 中等冲击主动 + 轻微冲击从动：起重机构、往复压缩机</option>
+          <option value="2.1">2.1 — 中等冲击主动 + 中等冲击从动：轧机、重型破碎、冲床</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="runCalc()">计算几何与校核</button>
+    <div class="small">说明：z₁、z₂ 宜取奇数、链节数 Lp 取偶数，可避免使用过渡链节并使磨损均匀；优先齿数 17/19/21/23/25/38/57/76/95/114。</div>
+  </div>
+
+  <!-- 面板② 几何计算 -->
+  <div class="panel">
+    <h2>② 几何计算（节圆直径 / 链速 / 链节数 / 中心距）</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 240" width="680" height="240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="链轮节圆与多边形效应示意图">
+        <!-- 分度圆（虚线） -->
+        <circle cx="300" cy="112" r="80" fill="none" stroke="#e62e2e" stroke-width="1.4" stroke-dasharray="6 4"/>
+        <!-- 内接正十二边形（正 z 边形示意） -->
+        <path d="M380,112 L369.3,152 L340,181.3 L300,192 L260,181.3 L230.7,152 L220,112 L230.7,72 L260,42.7 L300,32 L340,42.7 L369.3,72 Z"
+              fill="#f6ddc8" fill-opacity="0.55" stroke="#c87a4a" stroke-width="1.6"/>
+        <!-- 节距 p（一条边加粗） -->
+        <line x1="380" y1="112" x2="369.3" y2="152" stroke="#2b6cb0" stroke-width="3.5"/>
+        <text x="399" y="140" font-size="12" font-weight="700" fill="#2b6cb0">节距 p</text>
+        <!-- 滚子 -->
+        <circle cx="380" cy="112" r="6" fill="#fffdf9" stroke="#c87a4a" stroke-width="1.5"/>
+        <!-- 节圆直径 -->
+        <line x1="220" y1="112" x2="380" y2="112" stroke="#8a6a3f" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <text x="300" y="104" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">d = p / sin(180°/z)</text>
+        <!-- 右侧说明 -->
+        <text x="450" y="62" font-size="11" fill="#7a6f60">z — 链轮齿数</text>
+        <text x="450" y="84" font-size="11" fill="#7a6f60">p — 链条节距 (mm)</text>
+        <text x="450" y="106" font-size="11" fill="#7a6f60">d — 节圆直径 (mm)</text>
+        <text x="450" y="128" font-size="11" fill="#7a6f60">链速 v = z·n·p/60000</text>
+        <text x="450" y="150" font-size="11" fill="#7a6f60">链速高→多边形效应</text>
+        <text x="450" y="168" font-size="11" fill="#7a6f60">与冲击加剧，z₁ 应加大</text>
+        <text x="300" y="220" font-size="12" font-weight="700" fill="#b3352b" text-anchor="middle">链轮节圆 = 内接正 z 边形的外接圆（多边形效应来源）</text>
+      </svg>
+      <figcaption>图 2　链轮节圆直径与多边形效应示意</figcaption>
+    </div>
+    <button class="btn" onclick="runCalc()">同上（与面板① 同时计算）</button>
+    <div class="result" id="geoRes"></div>
+  </div>
+
+  <!-- 面板③ 校核 -->
+  <div class="panel">
+    <h2>③ 校核（链速 / 齿数 / 承载 / 静强度 / 压轴力 / 润滑）</h2>
+    <div class="result" id="chkRes"></div>
+    <div class="note">
+      额定功率：<b>P₀ = 0.004·z₁^1.08·n₁^0.9·Pin^(3−0.07·Pin)</b>（hp，Pin 为节距换算英寸），
+      为 ANSI/ASME B29.1 滚子链功率曲线的拟合式，对应 GB/T 18150 额定功率曲线（19 齿小链轮口径，本式直接按实际 z₁ 计算，等价于乘齿数系数）。
+      多排链承载按排数系数 Km（单排 1.0 / 双排 1.7 / 三排 2.5）折算，要求 <b>P₀·Km ≥ Pd</b>。
+      该式适用于功率曲线峰值左侧（链板疲劳区）；高转速大节距时以厂商样本曲线为准。
+    </div>
+  </div>
+
+  <!-- 面板④ 链号库与自动推荐 -->
+  <div class="panel">
+    <h2>④ 滚子链链号库与自动推荐</h2>
+    <button class="btn" onclick="recommend()">按工况自动推荐最小节距链号</button>
+    <button class="btn gray" onclick="showLibrary()">查看链号库</button>
+    <div class="result" id="recRes"></div>
+    <div class="note">
+      <b>选型建议</b>：满足承载的前提下<b>优先选小节距 + 必要时加排数</b>（小节距多排链比大节距单排链传动更平稳、多边形效应小、
+      允许更高链速）；高速或承受冲击载荷时 z₁ ≥ 25 且链轮齿面淬硬。链速 v &lt; 0.6 m/s 属低速链传动，改按静强度校核
+      （S = Q/(K_A·Fe) ≥ 4~8，本工具按 ≥ 7 判定）。中心距应可调（长孔或张紧轮），安装垂度按 (0.01~0.02)a 控制。
+    </div>
+  </div>
+
+</div>
+<footer>
+  公式依据 GB/T 1243-2006《传动用短节距精密滚子链、套链及附件》、GB/T 18150-2006《滚子链传动选择计算》、
+  濮良贵《机械设计》链传动章节与 ANSI/ASME B29.1 额定功率拟合式。<br>
+  本工具用于方案初选与快速校核，最终选型请以链条厂商样本（含精确额定功率曲线）为准。
+</footer>
+
+<script>
+// ============================================================
+// 链号库（GB/T 1243 / ISO 606）：p 节距(mm)、dr 滚子外径、
+// b1 内节内宽、Q 最小极限拉伸载荷(kN)、s 系列
+// ============================================================
+const CHAINS = [
+  { id: '06B', p: 9.525,  dr: 6.35,  b1: 5.72,  Q: 8.9,   s: 'B' },
+  { id: '08A', p: 12.7,   dr: 7.92,  b1: 7.85,  Q: 13.8,  s: 'A' },
+  { id: '08B', p: 12.7,   dr: 8.51,  b1: 7.75,  Q: 17.8,  s: 'B' },
+  { id: '10A', p: 15.875, dr: 10.16, b1: 9.40,  Q: 21.8,  s: 'A' },
+  { id: '12A', p: 19.05,  dr: 11.91, b1: 12.57, Q: 31.1,  s: 'A' },
+  { id: '16A', p: 25.4,   dr: 15.88, b1: 15.75, Q: 55.6,  s: 'A' },
+  { id: '20A', p: 31.75,  dr: 19.05, b1: 18.90, Q: 86.7,  s: 'A' },
+  { id: '24A', p: 38.1,   dr: 22.23, b1: 25.22, Q: 124.6, s: 'A' },
+  { id: '28A', p: 44.45,  dr: 25.40, b1: 25.22, Q: 169,   s: 'A' },
+  { id: '32A', p: 50.8,   dr: 28.58, b1: 31.75, Q: 222.4, s: 'A' },
+  { id: '40A', p: 63.5,   dr: 39.68, b1: 38.10, Q: 347,   s: 'A' },
+];
+const KM = { 1: 1.0, 2: 1.7, 3: 2.5 };   // 排数系数
+const DEG = Math.PI / 180;
+
+function $(id) { return document.getElementById(id); }
+function num(v) { const n = parseFloat(String(v).replace(/[^\d.\-]/g, '')); return isNaN(n) ? 0 : n; }
+function chainOf(id) { return CHAINS.find(c => c.id === id); }
+// 链号按节距升序（同节距 A 系列在前）
+function chainsByPitch() {
+  return [...CHAINS].sort((x, y) => x.p - y.p || (x.s === y.s ? 0 : (x.s === 'A' ? -1 : 1)));
+}
+
+// 自动小链轮齿数：z1 ≈ 29 − 2i（取奇数，17~25 夹持）
+function autoZ1(i) {
+  let base = Math.max(17, Math.min(25, 29 - 2 * i));
+  let z = Math.round(base);
+  if (z % 2 === 0) z += (base > z ? 1 : -1);
+  return Math.max(17, z);
+}
+
+// 单链号完整计算；z1in>0 时用指定齿数（仍按链速分区修正）
+function calcChain(c, inp, z1in) {
+  let z1 = (z1in > 0) ? Math.max(17, Math.round(z1in)) : autoZ1(inp.i);
+  let v = 0;
+  for (let k = 0; k < 3; k++) {
+    v = z1 * inp.n1 * c.p / 60000;                       // 链速 m/s
+    if (v > 8 && z1 < 25) { z1 = 25; continue; }         // 链速分区要求齿数
+    if (v > 3 && z1 < 21) { z1 = 21; continue; }
+    break;
+  }
+  let z2 = Math.round(inp.i * z1);
+  if (z2 % 2 === 0) z2 += (inp.i * z1 > z2 ? 1 : -1);    // z2 取奇数
+  if (z2 <= z1) z2 = z1 + 2;
+  const d1 = c.p / Math.sin(Math.PI / z1);               // 节圆直径
+  const d2 = c.p / Math.sin(Math.PI / z2);
+  const Lp0 = 2 * inp.a0 / c.p + (z1 + z2) / 2 + (c.p / inp.a0) * Math.pow((z2 - z1) / (2 * Math.PI), 2);
+  const r0 = Math.round(Lp0);
+  const Lp = (r0 % 2 === 0) ? r0 : r0 + 1;               // 圆整为偶数链节
+  const B = Lp - (z1 + z2) / 2;
+  const disc = B * B - 2 * Math.pow(z2 - z1, 2) / (Math.PI * Math.PI);
+  const a = disc > 0 ? c.p / 4 * (B + Math.sqrt(disc)) : NaN;   // 理论中心距
+  const da = 0.003 * a;                                   // 安装垂度调整量 Δa
+  const aa = a - da;                                      // 实际安装中心距
+  const Pin = c.p / 25.4;                                 // 节距换算英寸
+  const P0 = 0.004 * Math.pow(z1, 1.08) * Math.pow(inp.n1, 0.9) * Math.pow(Pin, 3 - 0.07 * Pin) * 0.7457;  // kW
+  const Pd = inp.KA * inp.P;                              // 设计功率 kW
+  const Pcap = P0 * KM[inp.str];                          // 实际承载能力 kW
+  const Fe = 1000 * inp.P / v;                            // 有效拉力 N
+  const FQ = inp.KQ * Fe;                                 // 压轴力 N
+  const S = c.Q * 1000 * inp.str / (inp.KA * Fe);         // 静强度安全系数
+  const lub = v < 1.5 ? '人工定期润滑（油壶 / 油刷）'
+            : v < 4   ? '滴油润滑（油杯滴入链松边）'
+            : v < 10  ? '油浴或飞溅润滑'
+            :           '压力供油润滑（油泵强制）';
+  return {
+    c, z1, z2, d1, d2, v, Lp0, Lp, a, da, aa, P0, Pd, Pcap, Fe, FQ, S, lub,
+    iActual: z2 / z1,
+    okV: v <= 15,
+    okZ1: z1 >= 17,
+    okZ2: z2 <= 114,
+    okP: Pcap >= Pd,
+    okA: isFinite(a) && a > (d1 + d2) / 2,
+    okS: v < 0.6 ? S >= 7 : true
+  };
+}
+
+let last = null;
+
+// 面板① / ② 计算
+function runCalc() {
+  const P = num($('cdP').value), n1 = num($('cdn1').value), i = num($('cdi').value);
+  const a0 = num($('cda0').value), KA = num($('cdKa').value);
+  const str = parseInt($('cdStr').value, 10), KQ = num($('cdKq').value);
+  const z1in = num($('cdz1').value);
+  if (P <= 0 || n1 <= 0 || i <= 0 || a0 <= 0) { alert('请填写正的功率、转速、传动比与中心距'); return; }
+  const inp = { P, n1, i, a0, KA, str, KQ, z1in };
+
+  let cid = $('cdchain').value;
+  if (cid === 'auto') {
+    const pick = pickChain(inp);
+    cid = pick ? pick.id : '10A';
+  }
+  const r = calcChain(chainOf(cid), inp, z1in);
+  last = { inp, r };
+  renderGeo(inp, r);
+  renderChk(inp, r);
+  $('recRes').innerHTML = '';
+  if ($('cdchain').value === 'auto') recommend();
+}
+
+// 自动挑链号：第一个满足全部约束的最小节距链号
+function pickChain(inp) {
+  for (const c of chainsByPitch()) {
+    const r = calcChain(c, inp, inp.z1in);
+    if (r.okV && r.okZ1 && r.okZ2 && r.okP && r.okA && r.okS) return c;
+  }
+  return null;
+}
+
+function renderGeo(inp, r) {
+  const c = r.c;
+  $('geoRes').innerHTML =
+    '<table>' +
+    '<tr><th>项目</th><th>公式</th><th>结果</th></tr>' +
+    row('设计功率 Pd = K_A · P', inp.KA.toFixed(2) + ' × ' + inp.P.toFixed(3) + ' kW', r.Pd.toFixed(3) + ' kW') +
+    row('链号 / 节距 p', c.id + '（' + c.s + ' 系列）', c.p + ' mm') +
+    row('链条排数', '排数系数 Km = ' + KM[inp.str], inp.str + ' 排') +
+    row('小链轮齿数 z₁', '≥ 17；链速 &gt;8 m/s 需 ≥25', r.z1 + ' 齿') +
+    row('大链轮齿数 z₂ = i·z₁（取奇数）', inp.i.toFixed(2) + ' × ' + r.z1 + ' ≈ ' + Math.round(inp.i * r.z1), r.z2 + ' 齿') +
+    row('实际传动比 i′ = z₂/z₁', r.z2 + ' / ' + r.z1, r.iActual.toFixed(3)) +
+    row('小链轮节圆直径 d₁ = p/sin(180°/z₁)', c.p + ' / sin(180°/' + r.z1 + ')', r.d1.toFixed(2) + ' mm') +
+    row('大链轮节圆直径 d₂ = p/sin(180°/z₂)', c.p + ' / sin(180°/' + r.z2 + ')', r.d2.toFixed(2) + ' mm') +
+    row('链速 v = z₁·n₁·p/60000', r.z1 + ' × ' + inp.n1 + ' × ' + c.p + ' / 60000', r.v.toFixed(3) + ' m/s') +
+    row('链节数计算值 Lp₀', '2a₀/p + (z₁+z₂)/2 + (p/a₀)·[(z₂−z₁)/2π]²', r.Lp0.toFixed(2) + ' 节') +
+    row('链节数 Lp（圆整为偶数）', '圆整 ' + Math.round(r.Lp0) + ' → 偶数', r.Lp + ' 节') +
+    row('理论中心距 a', '(p/4)·{B+√(B²−2(z₂−z₁)²/π²)}，B = Lp−(z₁+z₂)/2', r.a.toFixed(1) + ' mm') +
+    row('中心距减小量 Δa ≈ 0.003a', '补偿安装垂度与链条磨损伸长', r.da.toFixed(1) + ' mm') +
+    row('实际安装中心距 a′ = a − Δa', r.a.toFixed(1) + ' − ' + r.da.toFixed(1), r.aa.toFixed(1) + ' mm') +
+    row('链条标记', '链号 − 排数 × 整链链节数', c.id + '−' + inp.str + '×' + r.Lp + ' GB/T 1243') +
+    '</table>' +
+    '<div class="small">中心距应设计为<b>可调</b>（长孔或张紧轮），链条磨损伸长率达 2%~3% 时应更换链条；两链轮轴须平行、共面，松边垂度控制在 (0.01~0.02)a。</div>';
+}
+
+function renderChk(inp, r) {
+  const c = r.c;
+  $('chkRes').innerHTML =
+    '<table>' +
+    '<tr><th>校核项</th><th>计算值</th><th>许用 / 要求</th><th>判定</th></tr>' +
+    chkRow('链速 v', r.v.toFixed(3) + ' m/s', '≤ 15 m/s（高速时宜选小节距）', r.okV) +
+    chkRow('小链轮齿数 z₁', r.z1 + ' 齿', '≥ 17；v&gt;3 需 ≥21，v&gt;8 需 ≥25', r.okZ1) +
+    chkRow('大链轮齿数 z₂', r.z2 + ' 齿', '≤ 114（过大磨损寿命降低）', r.okZ2) +
+    chkRow('额定功率 P₀（z₁=' + r.z1 + ' 齿，单排）', r.P0.toFixed(2) + ' kW', 'P₀·Km = ' + r.Pcap.toFixed(2) + ' kW ≥ Pd = ' + r.Pd.toFixed(2) + ' kW（裕度 ' + (r.Pcap / r.Pd * 100).toFixed(0) + '%）', r.okP) +
+    chkRow('静强度安全系数 S = 排数·Q/(K_A·Fe)', r.S.toFixed(2), r.v < 0.6 ? '≥ 7（低速链 v&lt;0.6 m/s，必须）' : '参考值（低速链才强制，需 ≥ 4~8）', r.okS) +
+    '<tr><td>有效拉力 Fe = 1000P/v</td><td class="val">' + r.Fe.toFixed(1) + ' N</td><td colspan="2">用于计算压轴力与静强度</td></tr>' +
+    '<tr><td>压轴力 FQ = KQ·Fe（KQ=' + inp.KQ.toFixed(2) + '）</td><td class="val">' + r.FQ.toFixed(1) + ' N</td><td colspan="2">作用于链轮轴，供轴与轴承设计取用</td></tr>' +
+    '<tr><td>润滑方式（按链速）</td><td colspan="3">' + r.lub + ' —— 润滑不良是链条早磨失效的首要原因，必须保证供油</td></tr>' +
+    '</table>' +
+    '<div class="small">' +
+    (r.okP ? '' : '<span class="ng">　承载不足：应加大节距（下一档链号）、增加排数或降低工况系数。</span>') +
+    (r.okA ? '' : '<span class="ng">　中心距过小：a₀ 至少应大于 (d₁+d₂)/2，建议取 (30~50)p。</span>') +
+    '</div>';
+}
+
+// 面板④ 自动推荐
+function recommend() {
+  const P = num($('cdP').value), n1 = num($('cdn1').value), i = num($('cdi').value);
+  const a0 = num($('cda0').value), KA = num($('cdKa').value);
+  const str = parseInt($('cdStr').value, 10), KQ = num($('cdKq').value);
+  const z1in = num($('cdz1').value);
+  if (P <= 0 || n1 <= 0 || i <= 0 || a0 <= 0) { alert('请先在面板① 填写正的功率、转速、传动比与中心距'); return; }
+  const inp = { P, n1, i, a0, KA, str, KQ, z1in };
+
+  const hits = [];
+  for (const c of chainsByPitch()) {
+    const r = calcChain(c, inp, z1in);
+    if (!r.okV || !r.okZ1 || !r.okZ2 || !r.okP || !r.okA || !r.okS) continue;
+    hits.push(r);
+  }
+  let html = '<div class="small">设计功率 Pd = K_A · P = ' + KA.toFixed(2) + ' × ' + P.toFixed(3) +
+    ' = ' + (KA * P).toFixed(3) + ' kW；小链轮齿数 z₁ = ' + (z1in > 0 ? z1in + ' 齿（指定，按链速分区修正）' : '按 29−2i 自动（奇数）') +
+    '，' + str + ' 排（Km=' + KM[str] + '）。约束：链速 ≤15 m/s、z₁≥17（按链速分区）、z₂≤114、P₀·Km≥Pd、中心距有效。</div>';
+  if (hits.length === 0) {
+    html += '<table><tr><th>没有链号满足约束</th></tr><tr><td>可采取：增大 z₁、加大中心距、降低转速或功率，' +
+      '或改用同步带 / 齿轮传动方案。</td></tr></table>';
+  } else {
+    html += '<table><tr><th>链号</th><th>节距 p</th><th>z₁ / z₂</th><th>链速 v</th><th>d₁ / d₂</th>' +
+      '<th>链节数 Lp</th><th>中心距 a′</th><th>承载裕度</th><th>静强度 S</th></tr>';
+    hits.slice(0, 6).forEach((r, idx) => {
+      const mark = idx === 0 ? '<span class="star">⭐ </span>最小满足　' : '';
+      html += '<tr><td>' + mark + r.c.id + '</td><td class="val">' + r.c.p + '</td>' +
+        '<td class="val">' + r.z1 + ' / ' + r.z2 + '</td>' +
+        '<td class="val">' + r.v.toFixed(2) + ' m/s</td>' +
+        '<td class="val">' + r.d1.toFixed(0) + ' / ' + r.d2.toFixed(0) + ' mm</td>' +
+        '<td class="val">' + r.Lp + '</td>' +
+        '<td class="val">' + r.aa.toFixed(0) + ' mm</td>' +
+        '<td class="val">' + (r.Pcap / r.Pd * 100).toFixed(0) + '%</td>' +
+        '<td class="val">' + r.S.toFixed(1) + '</td></tr>';
+    });
+    html += '</table>';
+    if (hits.length > 6) html += '<div class="small">另有 ' + (hits.length - 6) + ' 条更大节距方案（同向可用，按需选用）。</div>';
+    html += '<div class="small">推荐原则：满足承载与几何约束下<b>取最小节距</b>——多边形效应小、冲击小、允许链速高；' +
+      '同一节距 A 系列在前（08A/08B 同节距，08B 抗拉载荷更高）。</div>';
+  }
+  $('recRes').innerHTML = html;
+}
+
+function showLibrary() {
+  let html = '<table><tr><th>链号</th><th>系列</th><th>节距 p (mm)</th><th>滚子外径 (mm)</th>' +
+    '<th>内节内宽 (mm)</th><th>极限拉伸载荷 Q (kN)</th></tr>';
+  chainsByPitch().forEach(c => {
+    html += '<tr><td>' + c.id + '</td><td>' + c.s + '</td><td class="val">' + c.p + '</td>' +
+      '<td class="val">' + c.dr.toFixed(2) + '</td><td class="val">' + c.b1.toFixed(2) + '</td>' +
+      '<td class="val">' + c.Q + '</td></tr>';
+  });
+  html += '</table><div class="small">数据口径：GB/T 1243-2006 / ISO 606（A、B 系列单排链典型值）。' +
+    'B 系列同节距抗拉载荷通常更高（如 08B &gt; 08A），但 A 系列国内配套更普遍；精确值以厂商样本为准。</div>';
+  $('recRes').innerHTML = html;
+}
+
+function onChainChange() { /* 占位：切换链号后由用户点击计算按钮刷新 */ }
+
+function row(k, f, v) { return '<tr><td>' + k + '</td><td>' + f + '</td><td class="val">' + v + '</td></tr>'; }
+function chkRow(k, v, lim, okFlag) {
+  return '<tr><td>' + k + '</td><td class="val">' + v + '</td><td>' + lim + '</td><td>' +
+    (okFlag ? '<span class="ok">✔ 通过</span>' : '<span class="ng">✘ 不足</span>') + '</td></tr>';
+}
+</script>
+</body>
+</html>
