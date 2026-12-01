@@ -208,6 +208,29 @@ mark { background: rgba(0, 113, 227, .14); color: inherit; border-radius: 3px; p
 }
 .topnav a:hover { color: var(--text); }
 
+/* 机械工具箱：导航里唯一的彩色按钮。
+   用橙色而不是站点主色蓝——一是跟工具箱页面自身的橙色主题呼应，
+   二是旁边就是蓝色搜索按钮，同色会互相抢。 */
+.topnav a.nav-hot {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  margin: -5px 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7a45 0%, #f0403a 100%);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: 0 2px 10px rgba(240, 64, 58, .28);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.topnav a.nav-hot:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(240, 64, 58, .40);
+}
+
 /* ═══════════════ 首屏 ═══════════════ */
 /* Apple 官网式首屏：纯白底、超紧字距大标题、双按钮 */
 /* 区块进场渐显：JS 加 .js-on 后才启用，避免无 JS 时内容被藏 */
