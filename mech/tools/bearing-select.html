@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>轴承选型（深沟球/角接触/圆柱滚子/圆锥滚子/调心/推力）· 机械非标自动化设计计算</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f7f4f0; color: #3a342e; line-height: 1.6; }
+  header { background: linear-gradient(135deg, #ff7a3c 0%, #e8442b 100%); color: #fff; padding: 22px 28px; text-align: center; }
+  header h1 { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  header p { font-size: 13px; opacity: .92; margin-top: 6px; }
+  .back { display: inline-block; margin: 14px 0 0 28px; padding: 10px 20px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 8px; box-shadow: 0 3px 10px rgba(232,68,43,.35); }
+  .back:hover { filter: brightness(1.05); }
+  .wrap { max-width: 1000px; margin: 18px auto 40px; padding: 0 18px; }
+  .panel { background: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 2px 14px rgba(0,0,0,.05); }
+  .panel h2 { font-size: 17px; color: #b3352b; margin-bottom: 16px; border-left: 5px solid #ff7a3c; padding-left: 12px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .form-grid .wide { grid-column: 1 / -1; }
+  label { display: block; font-size: 12px; color: #7a6f60; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #e3d8c8; border-radius: 8px; font-size: 14px; background: #fffdf9; }
+  input:focus, select:focus { outline: none; border-color: #ff7a3c; }
+  .btn { margin-top: 16px; padding: 11px 26px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color:#fff; border: none;
+    border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(232,68,43,.3); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.gray { background: linear-gradient(135deg,#9a9389,#716a60); }
+  .btn.mini { margin: 0; padding: 4px 10px; font-size: 12px; border-radius: 6px; box-shadow: none; }
+  .fig { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px; margin: 4px 0 8px; text-align: center; }
+  .fig figcaption { font-size: 12px; color: #7a6f60; margin-top: 8px; }
+  .fig svg { max-width: 100%; height: auto; }
+  .result { margin-top: 16px; background: #fbf6ef; border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  .result table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .result th, .result td { border: 1px solid #ecdfcc; padding: 7px 9px; text-align: left; white-space: nowrap; }
+  .result th { background: #f3e7d6; color: #6b5d4c; font-weight: 700; }
+  .result td.val { font-weight: 700; color: #2a2a2a; text-align: right; font-variant-numeric: tabular-nums; }
+  .result td.bd { color: #7a6f60; font-size: 12px; }
+  .ok { color: #1f8a4c; font-weight: 700; }
+  .ng { color: #e8442b; font-weight: 700; }
+  .note { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #7a6f60; line-height: 1.9; margin-top: 16px; }
+  .note b { color: #b3352b; }
+  .star { color: #e8a200; }
+  .small { font-size: 11px; color: #a89b88; margin-top: 4px; }
+  footer { text-align: center; font-size: 12px; color: #a89b88; padding: 20px; }
+  footer a { color: #b3352b; }
+</style>
+<!-- ANALYTICS:START -->
+<script defer src="/assets/js/analytics.js"></script>
+<!-- ANALYTICS:END -->
+</head>
+<body>
+<header>
+  <h1>🎯 轴承选型（8 类 · 多品牌规格库）</h1>
+  <p>当量动载荷 P=XFr+YFa · 额定寿命 L₁₀=(C/P)<sup>p</sup>（球 p=3 / 滚子 p=10/3）· 所需 C 反算 · 静载荷 S₀ 与极限转速校核 · 内置 SKF/NSK 等 200+ 型号并自动推荐</p>
+</header>
+<a class="back" href="../index.html">← 返回工具集</a>
+
+<div class="wrap">
+
+  <!-- 面板① 类型与工况 -->
+  <div class="panel">
+    <h2>① 轴承类型、载荷与工况</h2>
+    <div class="form-grid">
+      <div class="wide"><label>轴承类型（决定寿命指数 p、当量动载荷系数 e / X / Y 与当量静载荷 P₀）</label>
+        <select id="btype" onchange="onTypeChange()">
+          <option value="dgb">深沟球轴承（6000 / 6200 / 6300 系列，按 f₀·Fa/C₀r 查 e / X / Y）</option>
+          <option value="ac15">角接触球轴承 15°（7000C / 7200C / 7300C 型）</option>
+          <option value="ac25">角接触球轴承 25°（7200AC / 7300AC 型，最常用）</option>
+          <option value="ac40">角接触球轴承 40°（7200B / 7300B 型，轴向重载）</option>
+          <option value="nu">圆柱滚子轴承 NU 型（内圈无挡边，不承受轴向力，径向重载）</option>
+          <option value="nj">圆柱滚子轴承 NJ 型（内圈单挡边，可承受单向轴向力）</option>
+          <option value="trb">圆锥滚子轴承（单列 30200 / 30300，径向 + 单向轴向）</option>
+          <option value="sabb">调心球轴承（1200 / 1300 / 2200 / 2300，允许轴线偏斜 ≤3°）</option>
+          <option value="srbb">调心滚子轴承（21300 / 22200 / 22300，重载 + 调心）</option>
+          <option value="tb">推力球轴承（51100 / 51200 / 51300，仅承受轴向力）</option>
+        </select>
+      </div>
+      <div id="frBox"><label>径向载荷 Fr (N)</label><input id="bFr" type="text" value="2000"></div>
+      <div><label id="faLab">轴向载荷 Fa (N，无轴向力填 0)</label><input id="bFa" type="text" value="600"></div>
+      <div><label>转速 n (r/min)</label><input id="bn" type="text" value="1500"></div>
+      <div><label>预期寿命 Lh (h)</label><input id="bLh" type="text" value="10000"></div>
+      <div class="wide"><label>工况系数 f_w（载荷性质，P_计算 = f_w · P）</label>
+        <select id="bfw">
+          <option value="1.2">平稳运转 — 电动机、通风机、轻载输送（1.0 ~ 1.2）</option>
+          <option value="1.5">轻微冲击 — 机床、减速机、起重机（1.2 ~ 1.8）</option>
+          <option value="2.0">中等冲击 — 振动筛、破碎机、轧机（1.8 ~ 3.0）</option>
+        </select>
+      </div>
+      <div class="wide"><label>可靠度要求（寿命修正系数 a₁，GB/T 6391）</label>
+        <select id="brel">
+          <option value="1">90 %（a₁ = 1，常规设计）</option>
+          <option value="0.62">95 %（a₁ = 0.62）</option>
+          <option value="0.53">96 %（a₁ = 0.53）</option>
+          <option value="0.44">97 %（a₁ = 0.44）</option>
+          <option value="0.33">98 %（a₁ = 0.33）</option>
+          <option value="0.21">99 %（a₁ = 0.21，重要设备）</option>
+        </select>
+      </div>
+      <div class="wide"><label>润滑方式（用于极限转速校核）</label>
+        <select id="blub">
+          <option value="grease">脂润滑（取样本脂润滑极限转速）</option>
+          <option value="oil">油润滑（取样本油润滑极限转速）</option>
+        </select>
+      </div>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 680 260" width="680" height="260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深沟球轴承剖视受力示意图">
+        <rect x="90" y="58" width="500" height="40" rx="4" fill="#dfe6ea" stroke="#8a949c" stroke-width="2"/>
+        <text x="112" y="83" font-size="12" font-weight="700" fill="#4c6577">外圈</text>
+        <rect x="90" y="170" width="500" height="40" rx="4" fill="#e6d4bd" stroke="#b98a5f" stroke-width="2"/>
+        <text x="112" y="195" font-size="12" font-weight="700" fill="#8a6a45">内圈</text>
+        <circle cx="150" cy="134" r="18" fill="#fff" stroke="#8a949c" stroke-width="2"/>
+        <circle cx="220" cy="134" r="18" fill="#fff" stroke="#8a949c" stroke-width="2"/>
+        <circle cx="290" cy="134" r="18" fill="#fff" stroke="#8a949c" stroke-width="2"/>
+        <circle cx="360" cy="134" r="18" fill="#fff" stroke="#8a949c" stroke-width="2"/>
+        <circle cx="430" cy="134" r="18" fill="#fff" stroke="#8a949c" stroke-width="2"/>
+        <circle cx="500" cy="134" r="18" fill="#fff" stroke="#8a949c" stroke-width="2"/>
+        <circle cx="570" cy="134" r="18" fill="#fff" stroke="#8a949c" stroke-width="2"/>
+        <path d="M 100 40 A 46 46 0 0 1 190 38" fill="none" stroke="#2f7bbf" stroke-width="2.4"/>
+        <polygon points="186,32 196,40 184,47" fill="#2f7bbf"/>
+        <text x="145" y="26" font-size="13" font-weight="700" fill="#2f7bbf" text-anchor="middle">n</text>
+        <line x1="340" y1="24" x2="340" y2="50" stroke="#e62e2e" stroke-width="5"/>
+        <polygon points="340,58 331,42 349,42" fill="#e62e2e"/>
+        <text x="356" y="42" font-size="13" font-weight="700" fill="#e62e2e">Fr 径向载荷</text>
+        <line x1="600" y1="134" x2="644" y2="134" stroke="#1f8a4c" stroke-width="5"/>
+        <polygon points="654,134 636,125 636,143" fill="#1f8a4c"/>
+        <text x="622" y="116" font-size="13" font-weight="700" fill="#1f8a4c" text-anchor="middle">Fa 轴向载荷</text>
+        <text x="340" y="234" font-size="12" fill="#7a6f60" text-anchor="middle">径向载荷 Fr 由轴传至内圈 → 滚动体 → 外圈；轴向载荷 Fa 由接触角（或挡边）承担</text>
+        <text x="340" y="252" font-size="12" fill="#7a6f60" text-anchor="middle">深沟球可承受一定双向轴向力；接触角越大，轴向承载能力越强但极限转速越低</text>
+      </svg>
+      <figcaption>深沟球轴承剖视：内圈随轴旋转，滚动体在内外圈滚道间承受 Fr；Fa 经滚道接触点传递</figcaption>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 680 400" width="680" height="400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="八类常用轴承结构速查图">
+        <!-- 1 深沟球 -->
+        <rect x="30" y="30" width="120" height="16" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <rect x="30" y="104" width="120" height="16" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <circle cx="60" cy="75" r="9" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <circle cx="90" cy="75" r="9" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <circle cx="120" cy="75" r="9" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <text x="90" y="163" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">深沟球轴承</text>
+        <!-- 2 角接触球 -->
+        <rect x="195" y="30" width="120" height="16" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <rect x="195" y="104" width="120" height="16" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <circle cx="225" cy="75" r="9" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <circle cx="275" cy="75" r="9" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <line x1="225" y1="75" x2="247" y2="104" stroke="#b3352b" stroke-width="1.8"/>
+        <line x1="275" y1="75" x2="297" y2="104" stroke="#b3352b" stroke-width="1.8"/>
+        <text x="255" y="163" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">角接触球轴承</text>
+        <!-- 3 圆柱滚子 NU -->
+        <rect x="360" y="30" width="120" height="16" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <rect x="360" y="104" width="120" height="16" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <rect x="375" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="395" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="415" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="435" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="455" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <text x="420" y="163" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">圆柱滚子 NU</text>
+        <!-- 4 圆柱滚子 NJ -->
+        <rect x="525" y="30" width="120" height="16" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <rect x="525" y="104" width="120" height="16" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <rect x="525" y="92" width="7" height="16" fill="#c9a06f" stroke="#b98a5f" stroke-width="1.2"/>
+        <rect x="638" y="92" width="7" height="16" fill="#c9a06f" stroke="#b98a5f" stroke-width="1.2"/>
+        <rect x="540" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="560" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="580" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="600" y="58" width="9" height="34" rx="2" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <text x="585" y="163" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">圆柱滚子 NJ（挡边）</text>
+        <!-- 5 圆锥滚子 -->
+        <rect x="30" y="226" width="120" height="16" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <rect x="30" y="300" width="120" height="16" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <polygon points="45,248 62,248 58,286 49,286" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <polygon points="105,248 122,248 118,286 109,286" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <text x="90" y="359" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">圆锥滚子轴承</text>
+        <!-- 6 调心球 -->
+        <rect x="195" y="226" width="120" height="16" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <rect x="195" y="300" width="120" height="16" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <path d="M 215 242 Q 255 276 295 242" fill="none" stroke="#8a949c" stroke-width="1.6" stroke-dasharray="5 4"/>
+        <circle cx="232" cy="258" r="9" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <circle cx="275" cy="272" r="9" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <text x="255" y="359" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">调心球轴承</text>
+        <!-- 7 调心滚子 -->
+        <rect x="360" y="226" width="120" height="16" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <rect x="360" y="300" width="120" height="16" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <rect x="376" y="248" width="14" height="42" rx="7" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="402" y="248" width="14" height="42" rx="7" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <rect x="428" y="248" width="14" height="42" rx="7" fill="#fff" stroke="#8a949c" stroke-width="1.4"/>
+        <text x="420" y="359" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">调心滚子轴承</text>
+        <!-- 8 推力球 -->
+        <rect x="525" y="236" width="120" height="14" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.6"/>
+        <rect x="525" y="300" width="120" height="14" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.6"/>
+        <circle cx="555" cy="275" r="10" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <circle cx="585" cy="275" r="10" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <circle cx="615" cy="275" r="10" fill="#fff" stroke="#8a949c" stroke-width="1.6"/>
+        <text x="585" y="359" font-size="12" font-weight="700" fill="#6b5d4c" text-anchor="middle">推力球轴承</text>
+      </svg>
+      <figcaption>八类常用轴承结构速查：会算哪一种，就在上方类型下拉里选哪一种（角接触的红线为接触法线）</figcaption>
+    </div>
+    <div class="note">
+      <b>寿命指数 p</b>：球轴承 p = 3，滚子轴承 p = 10/3，直接决定 L₁₀ = (C/P)<sup>p</sup>。滚子轴承由于线接触，同外形尺寸下承载能力明显高于球轴承。<br>
+      <b>工况系数 f_w</b>：轴承实际工况常有振动与冲击，用 f_w 放大当量动载荷后参与寿命计算（平稳 1.0~1.2 / 轻微冲击 1.2~1.8 / 中等冲击 1.8~3.0）。<br>
+      <b>寿命修正 a₁</b>：L₁₀ 对应 90% 可靠度；要求更高可靠度时按 L_nm = a₁·L₁₀ 修正，所需额定动载荷相应放大 a₁<sup>−1/p</sup> 倍。
+    </div>
+  </div>
+
+  <!-- 面板② 当量动载荷与寿命 -->
+  <div class="panel">
+    <h2>② 当量动载荷与额定寿命</h2>
+    <div class="form-grid">
+      <div><label>基本额定动载荷 Cr / Ca (N)</label><input id="bCr" type="text" value="29100"></div>
+      <div><label>基本额定静载荷 C₀r / C₀a (N)</label><input id="bC0r" type="text" value="17900"></div>
+      <div id="f0box"><label>系数 f₀（深沟球专用，GB/T 4662）</label><input id="bf0" type="text" value="14"></div>
+      <div id="acBox" style="display:none"><label>判断系数 e</label><input id="be" type="text" value="0.68"></div>
+      <div id="acBoxX" style="display:none"><label>径向系数 X</label><input id="bX" type="text" value="0.41"></div>
+      <div id="acBoxY" style="display:none"><label>轴向系数 Y</label><input id="bY" type="text" value="0.87"></div>
+    </div>
+    <div class="fig">
+      <svg viewBox="0 0 680 230" width="680" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="角接触球轴承接触角对比示意图">
+        <rect x="80" y="56" width="100" height="26" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.8"/>
+        <rect x="80" y="150" width="100" height="26" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.8"/>
+        <line x1="130" y1="82" x2="130" y2="150" stroke="#c9bda9" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <line x1="130" y1="82" x2="148" y2="150" stroke="#b3352b" stroke-width="2.4"/>
+        <text x="130" y="122" font-size="13" font-weight="700" fill="#b3352b" text-anchor="end">15°</text>
+        <text x="130" y="196" font-size="12" fill="#7a6f60" text-anchor="middle">7000C（高速）</text>
+        <rect x="290" y="56" width="100" height="26" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.8"/>
+        <rect x="290" y="150" width="100" height="26" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.8"/>
+        <line x1="340" y1="82" x2="340" y2="150" stroke="#c9bda9" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <line x1="340" y1="82" x2="372" y2="150" stroke="#b3352b" stroke-width="2.4"/>
+        <text x="340" y="122" font-size="13" font-weight="700" fill="#b3352b" text-anchor="end">25°</text>
+        <text x="340" y="196" font-size="12" fill="#7a6f60" text-anchor="middle">7000AC（通用）</text>
+        <rect x="500" y="56" width="100" height="26" rx="3" fill="#dfe6ea" stroke="#8a949c" stroke-width="1.8"/>
+        <rect x="500" y="150" width="100" height="26" rx="3" fill="#e6d4bd" stroke="#b98a5f" stroke-width="1.8"/>
+        <line x1="550" y1="82" x2="550" y2="150" stroke="#c9bda9" stroke-width="1.4" stroke-dasharray="5 4"/>
+        <line x1="550" y1="82" x2="607" y2="150" stroke="#b3352b" stroke-width="2.4"/>
+        <text x="550" y="122" font-size="13" font-weight="700" fill="#b3352b" text-anchor="end">40°</text>
+        <text x="550" y="196" font-size="12" fill="#7a6f60" text-anchor="middle">7000B（轴向重载）</text>
+        <text x="340" y="222" font-size="12" fill="#7a6f60" text-anchor="middle">接触角 α = 滚动体与滚道的公称接触法线同径向平面的夹角；α 越大轴向承载力越强、判定系数 e 越大</text>
+      </svg>
+      <figcaption>三种接触角对比：虚线为纯径向方向，红线为接触法线；接触角越大（15°→25°→40°）轴向承载能力越高</figcaption>
+    </div>
+    <button class="btn" onclick="calcLoad()">计算 ② P / L₁₀ / L₁₀ₕ / 所需 C</button>
+    <div class="result" id="loadRes" style="display:none"></div>
+  </div>
+
+  <!-- 面板③ 静载荷与转速校核 -->
+  <div class="panel">
+    <h2>③ 静载荷与极限转速校核</h2>
+    <div class="form-grid">
+      <div><label>所需静载荷安全系数 S₀（平稳 1.0~1.5 / 冲击 1.5~2.5）</label><input id="cS0" type="text" value="1.5"></div>
+      <div><label>所选型号极限转速 n_lim (r/min，留空则跳过校核)</label><input id="cNlim" type="text" value="10000"></div>
+    </div>
+    <button class="btn" onclick="calcCheck()">计算 ③ 静载荷 / 极限转速校核</button>
+    <div class="result" id="chkRes" style="display:none"></div>
+  </div>
+
+  <!-- 面板④ 型号库与自动推荐 -->
+  <div class="panel">
+    <h2>④ 轴承型号库与自动选型推荐</h2>
+    <div class="form-grid">
+      <div class="wide"><label>从规格库选择型号（自动回填 ② ③ 的 Cr / C₀r / 系数与极限转速）</label>
+        <select id="bsel" onchange="applySelModel()"></select>
+      </div>
+    </div>
+    <div class="note" id="dbNote"></div>
+    <button class="btn" onclick="recommend()">按约束自动推荐最小满足规格</button>
+    <button class="btn gray" onclick="document.getElementById('recRes').style.display='none'">清空推荐结果</button>
+    <div class="result" id="recRes" style="display:none"></div>
+  </div>
+
+</div>
+
+<footer>
+  公式依据：GB/T 6391《滚动轴承 额定动载荷和额定寿命》、GB/T 4662《滚动轴承 额定静载荷》、GB/T 276 / 283 / 292 / 297 / 281 / 288 / 301 各类型轴承标准、
+  《机械设计手册》轴承篇，规格数据取自 SKF / NSK / FAG 样本及各系列专业厂商样本 · 仅作选型初算，重要场合请以厂商最新样本与试验为准
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = v => { const x = parseFloat(v); return isNaN(x) ? 0 : x; };
+
+// ============================================================
+// 轴承类型元数据
+//   p    : 寿命指数（球 3 / 滚子 10/3）
+//   e/X/Y: 单一系数类型的判定值；p0 = 当量静载荷系数 [x, y]
+//   圆锥滚子、调心球、调心滚子 的 e/Y 随型号变化 → 存在数据行内
+// ============================================================
+const B_TYPES = {
+  dgb:  { name: '深沟球轴承',              p: 3 },
+  ac15: { name: '角接触球轴承 15°',        p: 3,     e: 0.38, X: 0.44, Y: 1.47, p0: [0.5, 0.46] },
+  ac25: { name: '角接触球轴承 25°',        p: 3,     e: 0.68, X: 0.41, Y: 0.87, p0: [0.5, 0.38] },
+  ac40: { name: '角接触球轴承 40°',        p: 3,     e: 1.14, X: 0.35, Y: 0.57, p0: [0.5, 0.26] },
+  nu:   { name: '圆柱滚子轴承 NU',         p: 10/3,  e: 0.2,  X: 0.92, Y: 0.60, p0: [1, 0] },
+  nj:   { name: '圆柱滚子轴承 NJ',         p: 10/3,  e: 0.2,  X: 0.92, Y: 0.60, p0: [1, 0] },
+  trb:  { name: '圆锥滚子轴承（单列）',     p: 10/3 },
+  sabb: { name: '调心球轴承',              p: 3 },
+  srbb: { name: '调心滚子轴承',            p: 10/3 },
+  tb:   { name: '推力球轴承',              p: 3 },
+};
+
+// 下拉分组：[分组标题, 型号前缀]
+const GROUPS = {
+  dgb:  [['SKF · 6000 系列（特轻型）', '60'], ['SKF · 6200 系列（轻型）', '62'], ['SKF · 6300 系列（中型）', '63']],
+  ac15: [['C 型 · 7000 系列', '70'], ['C 型 · 7200 系列', '72'], ['C 型 · 7300 系列', '73']],
+  ac25: [['AC 型 · 7200 系列', '72'], ['AC 型 · 7300 系列', '73']],
+  ac40: [['B 型 · 7200 系列', '72'], ['B 型 · 7300 系列', '73']],
+  nu:   [['NU2 系列（轻窄）', 'NU2'], ['NU3 系列（中窄）', 'NU3']],
+  nj:   [['NJ2 系列', 'NJ2'], ['NJ3 系列', 'NJ3']],
+  trb:  [['30200 系列（轻窄）', '302'], ['30300 系列（中宽）', '303']],
+  sabb: [['1200 系列', '12'], ['1300 系列', '13'], ['2200 系列（加宽）', '22'], ['2300 系列（特宽）', '23']],
+  srbb: [['21300 系列', '213'], ['22200 系列（宽）', '222'], ['22300 系列（特宽）', '223']],
+  tb:   [['51100 系列（单向）', '511'], ['51200 系列（单向·加厚）', '512'], ['51300 系列（单向·重载）', '513']],
+};
+
+// 数据来源说明（按类型）
+const DB_SRC = {
+  dgb:  '数据取自 <b>SKF 深沟球轴承样本</b>（6000 / 6200 / 6300 系列尺寸、Cr、C₀r 与脂/油润滑极限转速）；<b>f₀ 取自 FAG / SKF 深沟球轴承系数 f₀ 表</b>（按内径代码 × 系列查得）。',
+  ac15: '数据取自 <b>GB/T 292《角接触球轴承 外形尺寸》配套计算表</b>与厂商样本（C 型 = 接触角 15°）。单列角接触只能承受单向轴向力。',
+  ac25: '数据取自 <b>GB/T 292 配套计算表</b>（AC 型 = 接触角 25°，机械行业最常用）。',
+  ac40: '数据取自 <b>GB/T 292 配套计算表</b>（B 型 = 接触角 40°，轴向承载能力最强、极限转速最低）。',
+  nu:   '数据取自 <b>SKF / FAG 圆柱滚子轴承样本口径</b>（NU 型 = 内圈无挡边，只能承受径向力，可双向轴向游动；表中为 E 增强型）。',
+  nj:   '数据取自 <b>SKF / FAG 圆柱滚子轴承样本口径</b>（NJ 型 = 内圈单挡边，可承受单向轴向力，e = 0.2、X = 0.92、Y = 0.6）。',
+  trb:  '数据取自 <b>SKF 单列圆锥滚子轴承样本</b>（30200 / 30300 系列 Cr、C₀r、极限转速）与国产系列样本 e / Y 计算系数。',
+  sabb: '数据取自 <b>NSK 调心球轴承样本</b>（1200 / 1300 / 2200 / 2300 系列 Cr、C₀r、极限转速）；e / Y₁ / Y₂ / Y₀ 为系列典型计算系数。',
+  srbb: '数据取自 <b>SKF / 专业厂商调心滚子轴承样本</b>（21300 / 22200 / 22300 系列 Cr、C₀r、e、Y₁、Y₂、Y₀）。',
+  tb:   '数据取自 <b>NSK 单向推力球轴承样本</b>（51100 / 51200 / 51300 系列 Ca、C₀a、极限转速）。推力球轴承只能承受轴向力，P = Fa。'
+};
+
+// ============================================================
+// 规格库： [品牌, 型号, d, D, B, r, Cr, C0r, n脂, n油, k1, k2, k3, k4]
+//   dgb      → k1 = f₀
+//   trb      → k1 = e, k2 = Y, k3 = Y₀
+//   sabb/srbb→ k1 = e, k2 = Y₁, k3 = Y₂, k4 = Y₀
+//   其余类型  → 系数取类型级默认值
+// ============================================================
+const DB = {};
+
+// —— 深沟球轴承（SKF 样本口径）——
+DB.dgb = [
+  ['SKF','6000',10,26,  8,0.3,  4550, 1960,null,null,14.0],
+  ['SKF','6001',12,28,  8,0.3,  5100, 2380,null,null,14.5],
+  ['SKF','6002',15,32,  9,0.3,  5580, 2850,null,null,13.9],
+  ['SKF','6003',17,35, 10,0.3,  6000, 3250,null,null,14.3],
+  ['SKF','6004',20,42, 12,0.6,  9380, 5020,null,null,13.9],
+  ['SKF','6005',25,47, 12,0.6, 10000, 5850,null,null,14.5],
+  ['SKF','6006',30,55, 13,1.0, 13200, 8300,null,null,14.8],
+  ['SKF','6007',35,62, 14,1.0, 16200,10500,null,null,14.8],
+  ['SKF','6008',40,68, 15,1.0, 17200,11800,null,null,15.3],
+  ['SKF','6009',45,75, 16,1.0, 21000,14800,null,null,15.4],
+  ['SKF','6010',50,80, 16,1.0, 22000,16200,null,null,15.6],
+  ['SKF','6200',10,30,  9,0.6,  5100, 2380,25000,30000,12.4],
+  ['SKF','6201',12,32, 10,0.6,  6820, 3050,22000,26000,13.0],
+  ['SKF','6202',15,35, 11,0.6,  7650, 3720,19000,23000,13.1],
+  ['SKF','6203',17,40, 12,0.6,  9580, 4780,18000,21000,13.1],
+  ['SKF','6204',20,47, 14,1.0, 12800, 6650,16000,18000,13.1],
+  ['SKF','6205',25,52, 15,1.0, 14000, 7880,13000,15000,13.8],
+  ['SKF','6206',30,62, 16,1.0, 19500,11500,11000,13000,13.8],
+  ['SKF','6207',35,72, 17,1.1, 25500,15200, 9800,11000,13.8],
+  ['SKF','6208',40,80, 18,1.1, 29500,18000, 8700,10000,14.0],
+  ['SKF','6209',45,85, 19,1.1, 31500,20500, 7800, 9200,14.1],
+  ['SKF','6210',50,90, 20,1.1, 35000,23200, 7100, 8300,14.5],
+  ['SKF','6211',55,100,21,1.5, 43400,29400, 6400, 7600,14.8],
+  ['SKF','6212',60,110,22,1.5, 52400,36200, 6000, 7000,15.0],
+  ['SKF','6300',10,35, 11,0.6,  7650, 3480,23000,27000,12.1],
+  ['SKF','6301',12,37, 12,1.0,  9720, 5080,20000,24000,12.2],
+  ['SKF','6302',15,42, 13,1.0, 11500, 5420,17000,21000,12.1],
+  ['SKF','6303',17,47, 14,1.0, 13500, 6580,16000,19000,12.3],
+  ['SKF','6304',20,52, 15,1.1, 15800, 7880,14000,17000,12.4],
+  ['SKF','6305',25,62, 17,1.1, 22200,11500,12000,14000,12.4],
+  ['SKF','6306',30,72, 19,1.1, 27000,15200,10000,12000,13.0],
+  ['SKF','6307',35,80, 21,1.5, 33200,19200, 8800,10000,13.1],
+  ['SKF','6308',40,90, 23,1.5, 40800,24000, 7800, 9200,13.0],
+  ['SKF','6309',45,100,25,1.5, 52800,31800, 7000, 8200,13.0],
+  ['SKF','6310',50,110,27,2.0, 62000,38300, 6400, 7500,13.2],
+];
+
+// —— 角接触球轴承 15°（C 型）——
+DB.ac15 = [
+  ['SKF/GB','7000C',10,26,  8,0.3,  4900, 2200,43000,58000],
+  ['SKF/GB','7001C',12,28,  8,0.3,  5400, 2640,39000,52000],
+  ['SKF/GB','7002C',15,32,  9,0.3,  6250, 3400,34000,45000],
+  ['SKF/GB','7003C',17,35, 10,0.3,  7700, 4100,31000,41000],
+  ['SKF/GB','7004C',20,42, 12,0.6, 10500, 6050,27000,36000],
+  ['SKF/GB','7005C',25,47, 12,0.6, 11700, 7450,23000,31000],
+  ['SKF/GB','7006C',30,55, 13,1.0, 15100,10300,20000,26000],
+  ['SKF/GB','7007C',35,62, 14,1.0, 19100,13700,17000,23000],
+  ['SKF/GB','7008C',40,68, 15,1.0, 20600,15900,15000,21000],
+  ['SKF/GB','7009C',45,75, 16,1.0, 24400,19300,14000,19000],
+  ['SKF/GB','7200C',10,30,  9,0.6,  5800, 2900,24000,32000],
+  ['SKF/GB','7201C',12,32, 10,0.6,  7900, 3800,22000,28000],
+  ['SKF/GB','7202C',15,35, 11,0.6,  9200, 4900,19000,25000],
+  ['SKF/GB','7203C',17,40, 12,0.6, 10800, 5800,16000,22000],
+  ['SKF/GB','7204C',20,47, 14,1.0, 14500, 8220,13000,18000],
+  ['SKF/GB','7205C',25,52, 15,1.0, 16500,10500,11000,16000],
+  ['SKF/GB','7206C',30,62, 16,1.0, 23000,15000, 9000,13000],
+  ['SKF/GB','7207C',35,72, 17,1.1, 30500,20200, 8000,11000],
+  ['SKF/GB','7208C',40,80, 18,1.1, 34100,30900, 7500,10000],
+  ['SKF/GB','7209C',45,85, 19,1.1, 35500,33800, 6700, 9000],
+  ['SKF/GB','7210C',50,90, 20,1.1, 32900,26800, 6300, 8500],
+  ['SKF/GB','7305C',25,62, 17,1.1, 29900,17200, 9500,14000],
+  ['SKF/GB','7306C',30,72, 19,1.1, 35900,22300, 8500,12000],
+];
+
+// —— 角接触球轴承 25°（AC 型）——
+DB.ac25 = [
+  ['SKF/GB','7204AC',20,47, 14,1.0, 14000, 7820,13000,18000],
+  ['SKF/GB','7205AC',25,52, 15,1.0, 15800, 9880,11000,16000],
+  ['SKF/GB','7206AC',30,62, 16,1.0, 22000,14200, 9000,13000],
+  ['SKF/GB','7207AC',35,72, 17,1.1, 29000,19200, 8000,11000],
+  ['SKF/GB','7208AC',40,80, 18,1.1, 32500,29500, 7500,10000],
+  ['SKF/GB','7209AC',45,85, 19,1.1, 30000,23300, 6700, 9000],
+  ['SKF/GB','7210AC',50,90, 20,1.1, 31500,25100, 6300, 8500],
+  ['SKF/GB','7305AC',25,62, 17,1.1, 28900,16700, 9500,14000],
+  ['SKF/GB','7306AC',30,72, 19,1.1, 34600,21400, 8500,12000],
+];
+
+// —— 角接触球轴承 40°（B 型）——
+DB.ac40 = [
+  ['SKF/GB','7204B',20,47, 14,1.0, 14000, 7850,13000,18000],
+  ['SKF/GB','7205B',25,52, 15,1.0, 15800, 9450, 9500,14000],
+  ['SKF/GB','7206B',30,62, 16,1.0, 20500,13800, 8500,12000],
+  ['SKF/GB','7207B',35,72, 17,1.1, 27000,18800, 7500,10000],
+  ['SKF/GB','7305B',25,62, 17,1.1, 18700,12400, 9500,14000],
+  ['SKF/GB','7306B',30,72, 19,1.1, 21200,14200, 8500,12000],
+  ['SKF/GB','7307B',35,80, 21,1.5, 29500,21000, 7500,10000],
+  ['SKF/GB','7309B',45,100,25,1.5, 42300,31400, 6000, 8000],
+];
+
+// —— 圆柱滚子轴承 NU 型（E 增强型）——
+DB.nu = [
+  ['SKF/FAG','NU204E',20,47, 14,1.0, 25700, 22600,15000,18000],
+  ['SKF/FAG','NU205E',25,52, 15,1.0, 29300, 27700,13000,15000],
+  ['SKF/FAG','NU206E',30,62, 16,1.0, 39000, 37500,11000,13000],
+  ['SKF/FAG','NU207E',35,72, 17,1.1, 50500, 50000, 9500,11000],
+  ['SKF/FAG','NU208E',40,80, 18,1.1, 55500, 55500, 8500,10000],
+  ['SKF/FAG','NU209E',45,85, 19,1.1, 63000, 66500, 7600, 9000],
+  ['SKF/FAG','NU210E',50,90, 20,1.1, 66000, 72000, 6900, 8100],
+  ['SKF/FAG','NU211E',55,100,21,1.5, 82500, 93000, 6300, 7400],
+  ['SKF/FAG','NU212E',60,110,22,1.5, 97500,107000, 5800, 6800],
+  ['SKF/FAG','NU213E',65,120,23,1.5,108000,119000, 5400, 6300],
+  ['SKF/FAG','NU214E',70,125,24,1.5,119000,137000, 5000, 5900],
+  ['SKF/FAG','NU304E',20,52, 15,1.1, 31500, 26900,13000,15000],
+  ['SKF/FAG','NU305E',25,62, 17,1.1, 41500, 37500,11000,13000],
+  ['SKF/FAG','NU306E',30,72, 19,1.1, 53000, 50000, 9300,11000],
+  ['SKF/FAG','NU307E',35,80, 21,1.5, 71000, 71000, 8100, 9600],
+  ['SKF/FAG','NU308E',40,90, 23,1.5, 83000, 81500, 7200, 8500],
+  ['SKF/FAG','NU309E',45,100,25,1.5, 97500, 98500, 6500, 7600],
+  ['SKF/FAG','NU310E',50,110,27,2.0,110000,113000, 5900, 6900],
+  ['SKF/FAG','NU311E',55,120,29,2.0,137000,143000, 5300, 6300],
+  ['SKF/FAG','NU312E',60,130,31,2.1,150000,157000, 4900, 5800],
+  ['SKF/FAG','NU313E',65,140,33,2.1,181000,191000, 4600, 5400],
+  ['SKF/FAG','NU314E',70,150,35,2.1,205000,222000, 4200, 5000],
+  ['SKF/FAG','NU315E',75,160,37,2.1,240000,263000, 4000, 4700],
+];
+
+// —— 圆柱滚子轴承 NJ 型（内圈单挡边，可承单向轴向力）——
+DB.nj = [
+  ['SKF/FAG','NJ2205',25,52, 18,1.0, 34000, 34000,11000,14000],
+  ['SKF/FAG','NJ2207',35,72, 23,1.1, 59000, 63000, 8500,10000],
+  ['SKF/FAG','NJ2208',40,80, 23,1.1, 70000, 75000, 7500, 9000],
+  ['SKF/FAG','NJ2209',45,85, 23,1.1, 74000, 82000, 6700, 8000],
+  ['SKF/FAG','NJ2210',50,90, 23,1.1, 78000, 88000, 6300, 7500],
+  ['SKF/FAG','NJ206',30,62, 16,1.0, 38000, 37000, 9500,12000],
+  ['SKF/FAG','NJ207',35,72, 17,1.1, 48000, 48000, 8500,10000],
+  ['SKF/FAG','NJ208',40,80, 18,1.1, 54000, 53000, 7500, 9000],
+  ['SKF/FAG','NJ209',45,85, 19,1.1, 61000, 64000, 6700, 8000],
+  ['SKF/FAG','NJ210',50,90, 20,1.1, 64000, 70000, 6300, 7500],
+  ['SKF/FAG','NJ211',55,100,21,1.5, 84000, 95000, 6000, 7000],
+  ['SKF/FAG','NJ212',60,110,22,1.5, 94000,102000, 5300, 6300],
+  ['SKF/FAG','NJ213',65,120,23,1.5,106000,118000, 4800, 5600],
+  ['SKF/FAG','NJ214',70,125,24,1.5,119000,137000, 4500, 5300],
+  ['SKF/FAG','NJ305',25,62, 17,1.1, 40000, 37000, 9500,12000],
+  ['SKF/FAG','NJ307',35,80, 21,1.5, 64000, 63000, 8000, 9500],
+  ['SKF/FAG','NJ309',45,100,25,1.5, 99000,100000, 6300, 7500],
+  ['SKF/FAG','NJ310',50,110,27,2.0,110000,112000, 5000, 6000],
+  ['SKF/FAG','NJ311',55,120,29,2.0,138000,143000, 4800, 5600],
+  ['SKF/FAG','NJ312',60,130,31,2.1,151000,160000, 4300, 5000],
+  ['SKF/FAG','NJ313',65,140,33,2.1,183000,196000, 4000, 4800],
+];
+
+// —— 圆锥滚子轴承（单列）——
+DB.trb = [
+  ['SKF','30203',17,40, 13.25,1.0, 23400, 18600, 9000,11700, 0.35, 1.7, 0.96],
+  ['SKF','30204',20,47, 15.25,1.0, 34100, 28000, 8000,11000, 0.35, 1.7, 0.96],
+  ['SKF','30205',25,52, 16.25,1.0, 38100, 33500, 7500, 9500, 0.37, 1.6, 0.88],
+  ['SKF','30206',30,62, 17.25,1.0, 50000, 44000, 6300, 8500, 0.37, 1.6, 0.88],
+  ['SKF','30207',35,72, 18.25,1.5, 54200, 63500, 5300, 7000, 0.37, 1.6, 0.88],
+  ['SKF','30208',40,80, 19.75,1.5, 63000, 74000, 4800, 6300, 0.37, 1.6, 0.88],
+  ['SKF','30209',45,85, 20.75,1.5, 67900, 83600, 4500, 5900, 0.37, 1.6, 0.88],
+  ['SKF','30210',50,90, 21.75,1.5, 73300, 92100, 4300, 5600, 0.37, 1.6, 0.88],
+  ['SKF','30211',55,100,22.75,2.0, 90800,113700, 3800, 5000, 0.37, 1.6, 0.88],
+  ['SKF','30212',60,110,23.75,2.0,103300,130000, 3400, 4400, 0.37, 1.6, 0.88],
+  ['SKF','30213',65,120,24.75,2.0,120600,152600, 3000, 3900, 0.37, 1.6, 0.88],
+  ['SKF','30214',70,125,26.25,2.0,132300,173600, 3000, 3900, 0.37, 1.6, 0.88],
+  ['SKF','30303',17,47, 15.25,1.0, 34200, 25000, 8500,11000, 0.31, 1.9, 1.05],
+  ['SKF','30304',20,52, 16.25,1.5, 41900, 32500, 8000,10400, 0.31, 1.9, 1.05],
+  ['SKF','30305',25,62, 18.25,1.5, 55300, 43000, 6700, 8700, 0.30, 2.0, 1.10],
+  ['SKF','30306',30,72, 20.75,1.5, 69200, 56000, 5600, 7300, 0.31, 1.9, 1.05],
+  ['SKF','30307',35,80, 22.75,2.0, 75300, 82600, 5000, 6500, 0.31, 1.9, 1.05],
+  ['SKF','30308',40,90, 25.25,2.0, 90900,107600, 4500, 5900, 0.31, 1.9, 1.05],
+  ['SKF','30309',45,100,27.25,2.0,108900,129800, 4000, 5200, 0.31, 1.9, 1.05],
+  ['SKF','30310',50,110,29.25,2.5,130100,157100, 3600, 4700, 0.31, 1.9, 1.05],
+  ['SKF','30311',55,120,31.5,2.5, 153300,187600, 3200, 4200, 0.31, 1.9, 1.05],
+  ['SKF','30312',60,130,33.5,3.0, 171400,210000, 3000, 3900, 0.31, 1.9, 1.05],
+];
+
+// —— 调心球轴承（NSK 样本口径）——
+DB.sabb = [
+  ['NSK','1204',20,47, 14,1.0, 11000, 2610,14000,17000, 0.16, 4.0, 6.2, 4.4],
+  ['NSK','1205',25,52, 15,1.0, 13400, 3300,12000,14000, 0.16, 4.0, 6.2, 4.4],
+  ['NSK','1206',30,62, 16,1.0, 17300, 4650,10000,12000, 0.16, 4.0, 6.2, 4.4],
+  ['NSK','1207',35,72, 17,1.1, 17500, 5100, 8500,10000, 0.17, 3.7, 5.7, 3.9],
+  ['NSK','1208',40,80, 18,1.1, 21200, 6500, 7500, 9000, 0.17, 3.7, 5.7, 3.9],
+  ['NSK','1304',20,52, 15,1.1, 13800, 3350,12000,15000, 0.22, 2.9, 4.5, 3.1],
+  ['NSK','1305',25,62, 17,1.1, 20000, 5000,10000,13000, 0.22, 2.9, 4.5, 3.1],
+  ['NSK','1306',30,72, 19,1.1, 23600, 6300, 8500,11000, 0.22, 2.9, 4.5, 3.1],
+  ['NSK','1307',35,80, 21,1.5, 27800, 7850, 7500, 9500, 0.22, 2.9, 4.5, 3.1],
+  ['NSK','1308',40,90, 23,1.5, 33000, 9700, 6700, 8500, 0.22, 2.9, 4.5, 3.1],
+  ['NSK','2204',20,47, 18,1.0, 14100, 3300,14000,17000, 0.25, 2.5, 3.9, 2.6],
+  ['NSK','2205',25,52, 18,1.0, 13600, 3450,12000,14000, 0.25, 2.5, 3.9, 2.6],
+  ['NSK','2206',30,62, 20,1.0, 16800, 4550,10000,12000, 0.25, 2.5, 3.9, 2.6],
+  ['NSK','2207',35,72, 23,1.1, 23900, 6600, 8500,10000, 0.25, 2.5, 3.9, 2.6],
+  ['NSK','2208',40,80, 23,1.1, 24700, 7350, 7500, 9000, 0.27, 2.4, 3.7, 2.5],
+  ['NSK','2303',17,47, 19,1.0, 16200, 3550,13000,16000, 0.39, 1.6, 2.5, 1.7],
+  ['NSK','2304',20,52, 21,1.1, 20300, 4700,11000,14000, 0.38, 1.7, 2.6, 1.7],
+  ['NSK','2305',25,62, 24,1.1, 27300, 6600, 9500,12000, 0.38, 1.7, 2.6, 1.7],
+  ['NSK','2306',30,72, 27,1.1, 35000, 8750, 8000,10000, 0.38, 1.7, 2.6, 1.7],
+  ['NSK','2307',35,80, 31,1.5, 44000,11300, 7100, 9000, 0.38, 1.7, 2.6, 1.7],
+  ['NSK','2308',40,90, 33,1.5, 45500,13500, 6300, 8000, 0.38, 1.7, 2.6, 1.7],
+];
+
+// —— 调心滚子轴承 ——
+DB.srbb = [
+  ['SKF','21305',25,62, 17,1.1, 41400, 41500, 8500,12000, 0.30, 2.3, 3.4, 2.2],
+  ['SKF','21306',30,72, 19,1.1, 55200, 61000, 7500,10000, 0.27, 2.5, 3.7, 2.5],
+  ['SKF','21307',35,80, 21,1.5, 65600, 72000, 6700, 9500, 0.28, 2.4, 3.6, 2.5],
+  ['SKF','21308',40,90, 23,1.5,104000,108000, 7000, 9500, 0.24, 2.8, 4.2, 2.8],
+  ['SKF','21309',45,100,25,1.5,125000,127000, 6000, 8000, 0.24, 2.8, 4.2, 2.8],
+  ['SKF','22205',25,52, 18,1.0, 49000, 44000,13000,17000, 0.35, 1.9, 2.9, 1.8],
+  ['SKF','22206',30,62, 20,1.0, 64000, 60000,10000,14000, 0.31, 2.2, 3.3, 2.2],
+  ['SKF','22207',35,72, 23,1.1, 86500, 85000, 9000,12000, 0.31, 2.2, 3.3, 2.2],
+  ['SKF','22208',40,80, 23,1.1, 96500, 90000, 8000,11000, 0.28, 2.4, 3.6, 2.5],
+  ['SKF','22209',45,85, 23,1.1,102000, 98000, 7500,10000, 0.26, 2.6, 3.9, 2.5],
+  ['SKF','22210',50,90, 23,1.1,104000,108000, 7000, 9500, 0.24, 2.8, 4.2, 2.8],
+  ['SKF','22211',55,100,25,1.5,106000,126000, 6700, 9000, 0.24, 2.8, 4.2, 2.8],
+  ['SKF','22212',60,110,28,1.5,118000,145600, 6000, 8000, 0.24, 2.8, 4.2, 2.8],
+  ['SKF','22308',40,90, 33,1.5,150000,140000, 6000, 8000, 0.37, 1.8, 2.7, 1.8],
+  ['SKF','22309',45,100,36,1.5,183000,183000, 5500, 7500, 0.37, 1.8, 2.7, 1.8],
+  ['SKF','22310',50,110,40,2.0,178000,212000, 5000, 6800, 0.37, 1.8, 2.7, 1.8],
+  ['SKF','22311',55,120,43,2.0,210000,252000, 4300, 6000, 0.37, 1.8, 2.7, 1.8],
+  ['SKF','22312',60,130,46,2.1,244000,295000, 4000, 5500, 0.37, 1.8, 2.7, 1.8],
+];
+
+// —— 推力球轴承（单向，NSK 样本口径，Ca / C₀a）——
+DB.tb = [
+  ['NSK','51100',10,24,  9,0.3, 10100, 14000, 6700,10000],
+  ['NSK','51101',12,26,  9,0.3, 10400, 15400, 6700,10000],
+  ['NSK','51102',15,28,  9,0.3, 10600, 16800, 6300, 9500],
+  ['NSK','51103',17,30,  9,0.3, 11400, 19500, 6000, 9000],
+  ['NSK','51104',20,35, 10,0.3, 15100, 26600, 5300, 8000],
+  ['NSK','51105',25,42, 11,0.6, 19700, 37000, 4800, 7100],
+  ['NSK','51106',30,47, 11,0.6, 20600, 42000, 4300, 6700],
+  ['NSK','51107',35,52, 12,0.6, 22100, 49500, 4000, 6000],
+  ['NSK','51108',40,60, 13,0.6, 26900, 63000, 3500, 5300],
+  ['NSK','51109',45,65, 14,0.6, 27800, 69000, 3300, 4900],
+  ['NSK','51110',50,70, 14,0.6, 28800, 75500, 3100, 4700],
+  ['NSK','51200',10,26, 11,0.6, 12800, 17100, 6000, 9000],
+  ['NSK','51201',12,28, 11,0.6, 13300, 19000, 5600, 8500],
+  ['NSK','51202',15,32, 12,0.6, 16700, 24800, 5000, 7500],
+  ['NSK','51203',17,35, 12,0.6, 17300, 27300, 4800, 7500],
+  ['NSK','51204',20,40, 14,0.6, 22500, 37500, 4300, 6300],
+  ['NSK','51205',25,47, 15,0.6, 28000, 50500, 3800, 5600],
+  ['NSK','51206',30,52, 16,0.6, 29500, 58000, 3400, 5300],
+  ['NSK','51207',35,62, 18,1.0, 39500, 78000, 3000, 4500],
+  ['NSK','51208',40,68, 19,1.0, 47000, 98500, 2700, 4100],
+  ['NSK','51209',45,73, 20,1.0, 47500,105000, 2600, 3900],
+  ['NSK','51210',50,78, 22,1.0, 48500,112000, 2400, 3600],
+  ['NSK','51305',25,52, 18,1.0, 36000, 61500, 3200, 5000],
+  ['NSK','51306',30,60, 21,1.0, 43000, 78500, 2800, 4300],
+  ['NSK','51307',35,68, 24,1.0, 55500,105000, 2400, 3700],
+  ['NSK','51308',40,78, 26,1.0, 69000,135000, 2200, 3300],
+  ['NSK','51309',45,85, 28,1.0, 80000,163000, 2000, 3000],
+  ['NSK','51310',50,95, 31,1.0, 96500,202000, 1800, 2700],
+];
+
+// 深沟球 e / Y 插值表：索引 f₀·Fa/C₀r，Fa/Fr > e 时 X = 0.56
+const TBL_EY = [
+  [0.172, 0.19, 2.30], [0.345, 0.22, 1.99], [0.689, 0.26, 1.71], [1.03, 0.28, 1.55],
+  [1.38, 0.30, 1.45], [2.07, 0.34, 1.31], [3.45, 0.38, 1.15], [5.17, 0.42, 1.04], [6.89, 0.44, 1.00],
+];
+
+function interpEY(x) {
+  const n = TBL_EY.length;
+  if (x <= TBL_EY[0][0]) return [TBL_EY[0][1], TBL_EY[0][2]];
+  for (let i = 1; i < n; i++) {
+    if (x <= TBL_EY[i][0]) {
+      const [x0, e0, y0] = TBL_EY[i - 1], [x1, e1, y1] = TBL_EY[i];
+      const t = (x - x0) / (x1 - x0);
+      return [e0 + t * (e1 - e0), y0 + t * (y1 - y0)];
+    }
+  }
+  return [TBL_EY[n - 1][1], TBL_EY[n - 1][2]];
+}
+
+function curList() { return DB[$('btype').value] || []; }
+function parseRow(t, r) {
+  return { brand: r[0], id: r[1], d: r[2], D: r[3], B: r[4], rr: r[5], Cr: r[6], C0r: r[7],
+           ng: r[8], no: r[9], k1: r[10], k2: r[11], k3: r[12], k4: r[13] };
+}
+
+// ============================================================
+// 当量动载荷 P（不含 f_w）；m 为型号数据行
+// ============================================================
+function eqLoad(t, Fr, Fa, m) {
+  const T = B_TYPES[t];
+  const fr = Fr > 0 ? Fr : 1e-9;
+  if (t === 'tb') {
+    return { P: Fa, e: null, X: null, Y: null, txt: '推力轴承：P = Fa（径向力不能承受）' };
+  }
+  if (t === 'nu') {
+    return { P: Fr, e: null, X: 1, Y: 0, txt: 'NU 型无挡边：P = Fr（不能承受轴向力）' };
+  }
+  if (t === 'dgb') {
+    const k = (m.k1 || 0) * Fa / m.C0r;
+    const [e, Y] = interpEY(k);
+    if (Fa / fr <= e) return { P: Fr, e, X: 1, Y: 0, k, txt: 'Fa/Fr ≤ e：轴向力影响微小，取 P = Fr' };
+    return { P: 0.56 * Fr + Y * Fa, e, X: 0.56, Y, k, txt: 'Fa/Fr > e：P = 0.56·Fr + Y·Fa' };
+  }
+  if (t === 'nj') {
+    if (Fa / fr <= T.e) return { P: Fr, e: T.e, X: 1, Y: 0, txt: 'Fa/Fr ≤ e：取 P = Fr' };
+    return { P: T.X * Fr + T.Y * Fa, e: T.e, X: T.X, Y: T.Y, txt: 'Fa/Fr > e：P = 0.92·Fr + 0.6·Fa' };
+  }
+  if (t === 'trb') {
+    const e = m.k1, Y = m.k2;
+    if (Fa / fr <= e) return { P: Fr, e, X: 1, Y: 0, txt: 'Fa/Fr ≤ e：取 P = Fr' };
+    return { P: 0.4 * Fr + Y * Fa, e, X: 0.4, Y, txt: 'Fa/Fr > e：P = 0.4·Fr + Y·Fa' };
+  }
+  if (t === 'sabb') {
+    const e = m.k1, Y1 = m.k2, Y2 = m.k3;
+    if (Fa / fr <= e) return { P: Fr + Y1 * Fa, e, X: 1, Y: Y1, txt: 'Fa/Fr ≤ e：P = Fr + Y₁·Fa' };
+    return { P: 0.65 * Fr + Y2 * Fa, e, X: 0.65, Y: Y2, txt: 'Fa/Fr > e：P = 0.65·Fr + Y₂·Fa' };
+  }
+  if (t === 'srbb') {
+    const e = m.k1, Y1 = m.k2, Y2 = m.k3;
+    if (Fa / fr <= e) return { P: Fr + Y1 * Fa, e, X: 1, Y: Y1, txt: 'Fa/Fr ≤ e：P = Fr + Y₁·Fa' };
+    return { P: 0.67 * Fr + Y2 * Fa, e, X: 0.67, Y: Y2, txt: 'Fa/Fr > e：P = 0.67·Fr + Y₂·Fa' };
+  }
+  // 角接触球轴承
+  const c = T;
+  if (Fa / fr <= c.e) return { P: Fr, e: c.e, X: 1, Y: 0, txt: 'Fa/Fr ≤ e：取 P = Fr' };
+  return { P: c.X * Fr + c.Y * Fa, e: c.e, X: c.X, Y: c.Y, txt: 'Fa/Fr > e：P = X·Fr + Y·Fa' };
+}
+
+// 当量静载荷 P₀
+function eqStatic(t, Fr, Fa, m) {
+  const T = B_TYPES[t] || {};
+  if (t === 'tb') return Fa;
+  if (t === 'nu' || t === 'nj') return Fr;
+  if (t === 'dgb') return Math.max(0.6 * Fr + 0.5 * Fa, Fr);
+  if (t === 'trb') return Math.max(0.5 * Fr + (m && m.k3 || 0) * Fa, Fr);
+  if (t === 'sabb' || t === 'srbb') return Math.max(Fr + (m && m.k4 || 0) * Fa, Fr);
+  if (T.p0) return Math.max(T.p0[0] * Fr + T.p0[1] * Fa, Fr);
+  return Fr;
+}
+
+// ——— 类型切换 ———
+function onTypeChange() {
+  const t = $('btype').value;
+  const dgb = t === 'dgb';
+  const noAxial = (t === 'nu' || t === 'tb');
+  $('f0box').style.display = dgb ? '' : 'none';
+  $('acBox').style.display = (dgb || noAxial) ? 'none' : '';
+  $('acBoxX').style.display = (dgb || noAxial || t === 'trb' || t === 'sabb' || t === 'srbb') ? 'none' : '';
+  $('acBoxY').style.display = (dgb || noAxial) ? 'none' : '';
+  $('frBox').style.display = (t === 'tb') ? 'none' : '';
+  $('faLab').textContent = (t === 'tb') ? '轴向载荷 Fa (N，推力轴承的主要载荷)' : '轴向载荷 Fa (N，无轴向力填 0)';
+  if (!dgb && !noAxial) {
+    const c = B_TYPES[t];
+    if (c.e !== undefined) { $('be').value = c.e; $('bX').value = c.X; $('bY').value = c.Y; }
+    else { $('be').value = ''; $('bY').value = ''; }
+  }
+  $('dbNote').innerHTML = DB_SRC[t] || '';
+  rebuildSel();
+}
+
+// ——— 型号下拉（按系列分组，选项内带品牌）———
+function rebuildSel() {
+  const t = $('btype').value, sel = $('bsel');
+  sel.innerHTML = '';
+  const groups = GROUPS[t] || [];
+  groups.forEach(([label, prefix]) => {
+    const list = curList().filter(r => r[1].startsWith(prefix));
+    if (!list.length) return;
+    const g = document.createElement('optgroup');
+    g.label = label;
+    list.forEach(r => {
+      const m = parseRow(t, r);
+      const o = document.createElement('option');
+      o.value = m.id;
+      o.textContent = '[' + m.brand + '] ' + m.id + '（d' + m.d + ' × D' + m.D + '，C = ' + (m.Cr / 1000).toFixed(2) + ' kN）';
+      g.appendChild(o);
+    });
+    sel.appendChild(g);
+  });
+}
+
+// ——— 选中型号后回填 ———
+function applySelModel() {
+  const t = $('btype').value, id = $('bsel').value;
+  if (!id) return;
+  const row = curList().find(r => r[1] === id);
+  if (!row) return;
+  const m = parseRow(t, row);
+  $('bCr').value = m.Cr;
+  $('bC0r').value = m.C0r;
+  if (t === 'dgb') $('bf0').value = m.k1;
+  if (t === 'trb') { $('be').value = m.k1; $('bY').value = m.k2; }
+  if (t === 'sabb' || t === 'srbb') { $('be').value = m.k1; $('bY').value = m.k3; }
+  const lim = $('blub').value === 'grease' ? m.ng : m.no;
+  $('cNlim').value = (lim === null || lim === undefined) ? '' : lim;
+}
+
+// 从界面取当前型号的系数行（用于面板②③手工计算）
+function curModel() {
+  const t = $('btype').value, id = $('bsel').value;
+  const row = curList().find(r => r[1] === id);
+  const base = row ? parseRow(t, row) : { k1: null, k2: null, k3: null, k4: null, C0r: num($('bC0r').value) };
+  // 允许用户手工覆盖 e / Y
+  if (t === 'dgb') base.k1 = num($('bf0').value);
+  if (t === 'trb') { base.k1 = num($('be').value); base.k2 = num($('bY').value); }
+  if (t === 'sabb' || t === 'srbb') { base.k1 = num($('be').value); base.k3 = num($('bY').value); }
+  return base;
+}
+
+// ——— 面板② 当量动载荷与寿命 ———
+function calcLoad() {
+  const t = $('btype').value;
+  const Fr = num($('bFr').value), Fa = num($('bFa').value), n = num($('bn').value);
+  const Lh = num($('bLh').value), fw = num($('bfw').value), a1 = num($('brel').value);
+  const Cr = num($('bCr').value), C0r = num($('bC0r').value);
+  if (t !== 'tb' && !(Fr > 0)) { alert('请输入径向载荷 Fr（> 0）'); return; }
+  if (!(n > 0) || !(Lh > 0)) { alert('请输入转速 n 与预期寿命 Lh'); return; }
+  if (!(Cr > 0) || !(C0r > 0)) { alert('请输入轴承的基本额定动载荷 C 与静载荷 C₀'); return; }
+  const m = curModel();
+  m.C0r = C0r;
+
+  const r = eqLoad(t, Fr, Fa, m);
+  const p = B_TYPES[t].p;
+  const P = fw * r.P;
+  if (!(P > 0)) { alert('当量动载荷为 0，请检查载荷输入'); return; }
+  const L10 = Math.pow(Cr / P, p);              // 百万转
+  const L10h = 1e6 * L10 / (60 * n);            // 小时
+  const Lnm = a1 * L10h;                        // 可靠度修正后
+  const CrReq = P * Math.pow(60 * n * Lh / (1e6 * a1), 1 / p);
+  const pass = Lnm >= Lh;
+  const pTxt = t === 'nu' || t === 'nj' || t === 'trb' || t === 'srbb' ? '10/3（滚子轴承）' : '3（球轴承）';
+
+  let html = '<table>' +
+    '<tr><th>项目</th><th>数值</th><th>说明</th></tr>' +
+    '<tr><td>轴承类型</td><td class="val">' + B_TYPES[t].name + '</td><td>寿命指数 p = ' + pTxt + '</td></tr>' +
+    (t === 'dgb'
+      ? '<tr><td>f₀ · Fa / C₀r</td><td class="val">' + r.k.toFixed(3) + '</td><td>用于查判定系数 e 的索引值</td></tr>'
+      : (r.e === null ? '' : '<tr><td>判断系数 e</td><td class="val">' + r.e.toFixed(3) + '</td><td>Fa/Fr 与此值比较</td></tr>')) +
+    (t === 'tb'
+      ? '<tr><td>当量动载荷 P（未修正）</td><td class="val">' + r.P.toFixed(1) + ' N</td><td>P = Fa（推力轴承）</td></tr>'
+      : '<tr><td>Fa / Fr</td><td class="val">' + (Fa / (Fr || 1e-9)).toFixed(3) + '</td><td>' + r.txt + '</td></tr>' +
+        '<tr><td>系数 X / Y</td><td class="val">' + r.X + ' / ' + (r.Y || 0).toFixed(3) + '</td><td>P = X·Fr + Y·Fa</td></tr>' +
+        '<tr><td>当量动载荷 P（未修正）</td><td class="val">' + r.P.toFixed(1) + ' N</td><td>' + r.txt + '</td></tr>') +
+    '<tr><td>计算载荷 f_w · P</td><td class="val">' + P.toFixed(1) + ' N</td><td>f_w = ' + fw + '</td></tr>' +
+    '<tr><td>额定寿命 L₁₀</td><td class="val">' + L10.toFixed(1) + ' 百万转</td><td>(C/P)<sup>p</sup>，p = ' + pTxt + '</td></tr>' +
+    '<tr><td>额定寿命 L₁₀ₕ</td><td class="val">' + L10h.toFixed(0) + ' h</td><td>10⁶·L₁₀ / (60n)，n = ' + n + ' r/min</td></tr>' +
+    '<tr><td>可靠度修正寿命 L_nm</td><td class="val">' + Lnm.toFixed(0) + ' h</td><td>a₁ = ' + a1 + '（' + $('brel').selectedOptions[0].text.split('（')[0] + '）</td></tr>' +
+    '<tr><td>所需额定动载荷 C_req</td><td class="val">' + CrReq.toFixed(0) + ' N</td><td>按目标寿命 ' + Lh + ' h 反算</td></tr>' +
+    '<tr><td>寿命校核</td><td class="val ' + (pass ? 'ok' : 'ng') + '">' + (pass ? '✔ 通过' : '✘ 不足') + '</td>' +
+    '<td>L_nm = ' + Lnm.toFixed(0) + ' h ' + (pass ? '≥' : '<') + ' 目标 ' + Lh + ' h</td></tr>' +
+    '<tr><td>所选型号承载力校核</td><td class="val ' + (Cr >= CrReq ? 'ok' : 'ng') + '">' +
+    (Cr >= CrReq ? '✔ 通过' : '✘ 偏小') + '</td><td>C = ' + Cr + ' N ' + (Cr >= CrReq ? '≥' : '<') + ' C_req = ' + CrReq.toFixed(0) + ' N</td></tr>' +
+    '</table>';
+  if (!pass) html += '<div class="small">提示：寿命不足时可减小当量动载荷（提高精度 / 改善润滑 / 减小轴向分量）、改用滚子轴承（同尺寸承载更高）或更大规格，或选用额定载荷更高的品牌型号。</div>';
+  $('loadRes').innerHTML = html;
+  $('loadRes').style.display = '';
+}
+
+// ——— 面板③ 静载荷与极限转速 ———
+function calcCheck() {
+  const t = $('btype').value;
+  const Fr = num($('bFr').value), Fa = num($('bFa').value), n = num($('bn').value);
+  const C0r = num($('bC0r').value), S0 = num($('cS0').value);
+  const Nlim = num($('cNlim').value);
+  if (!(C0r > 0)) { alert('请输入基本额定静载荷 C₀'); return; }
+  const m = curModel(); m.C0r = C0r;
+  const P0r = eqStatic(t, Fr, Fa, m);
+  if (!(P0r > 0)) { alert('当量静载荷为 0，请检查载荷输入'); return; }
+  const Sact = C0r / P0r;
+  const sPass = Sact >= S0;
+  let sHead = '—';
+  if (t === 'tb') sHead = 'Fa';
+  else if (t === 'nu' || t === 'nj') sHead = 'Fr（不能承受轴向力）';
+  else if (t === 'dgb') sHead = '0.6·Fr + 0.5·Fa，且不小于 Fr';
+  else if (t === 'trb') sHead = '0.5·Fr + Y₀·Fa，且不小于 Fr';
+  else if (t === 'sabb' || t === 'srbb') sHead = 'Fr + Y₀·Fa，且不小于 Fr';
+  else sHead = B_TYPES[t].p0[0] + '·Fr + ' + B_TYPES[t].p0[1] + '·Fa，且不小于 Fr';
+
+  let html = '<table>' +
+    '<tr><th>项目</th><th>数值</th><th>说明</th></tr>' +
+    '<tr><td>当量静载荷 P₀</td><td class="val">' + P0r.toFixed(1) + ' N</td><td>' + sHead + '</td></tr>' +
+    '<tr><td>实际静载荷安全系数 S₀</td><td class="val">' + Sact.toFixed(2) + '</td><td>C₀ / P₀</td></tr>' +
+    '<tr><td>静载荷校核</td><td class="val ' + (sPass ? 'ok' : 'ng') + '">' + (sPass ? '✔ 通过' : '✘ 不足') + '</td>' +
+    '<td>要求 S₀ ≥ ' + S0 + '，实际 ' + Sact.toFixed(2) + '</td></tr>';
+  if (Nlim > 0) {
+    const nPass = n <= Nlim;
+    html += '<tr><td>转速 / 极限转速</td><td class="val">' + n + ' / ' + Nlim + ' r/min</td><td>' +
+      $('blub').selectedOptions[0].text.split('（')[0] + '，n/n_lim = ' + (n / Nlim * 100).toFixed(1) + ' %</td></tr>' +
+      '<tr><td>极限转速校核</td><td class="val ' + (nPass ? 'ok' : 'ng') + '">' + (nPass ? '✔ 通过' : '✘ 超限') + '</td>' +
+      '<td>' + (nPass ? '工作转速低于极限转速' : '须改用油润滑 / 提高精度等级 / 减小规格') + '</td></tr>';
+  } else {
+    html += '<tr><td>极限转速校核</td><td class="val">—</td><td>未填极限转速，已跳过（请查该型号样本）</td></tr>';
+  }
+  html += '</table>';
+  $('chkRes').innerHTML = html;
+  $('chkRes').style.display = '';
+}
+
+// ——— 面板④ 自动推荐 ———
+function recommend() {
+  const t = $('btype').value;
+  const Fr = num($('bFr').value), Fa = num($('bFa').value), n = num($('bn').value);
+  const Lh = num($('bLh').value), fw = num($('bfw').value), a1 = num($('brel').value);
+  const S0 = num($('cS0').value), lub = $('blub').value;
+  if ((t !== 'tb' && !(Fr > 0)) || !(n > 0) || !(Lh > 0)) {
+    alert('请先在面板 ① 中填写载荷、转速 n 与预期寿命 Lh');
+    return;
+  }
+  const p = B_TYPES[t].p;
+  const hits = [];
+  curList().forEach(row => {
+    const m = parseRow(t, row);
+    const e = eqLoad(t, Fr, Fa, m);
+    const P = fw * e.P;
+    if (!(P > 0)) return;
+    const P0r = eqStatic(t, Fr, Fa, m);
+    const CrReq = P * Math.pow(60 * n * Lh / (1e6 * a1), 1 / p);
+    const Sact = P0r > 0 ? m.C0r / P0r : 0;
+    const nlim = lub === 'grease' ? m.ng : m.no;
+    const ok = m.Cr >= CrReq && Sact >= S0 && (nlim === null || nlim === undefined || (nlim > 0 && n <= nlim));
+    if (ok) {
+      const life = a1 * Math.pow(m.Cr / P, p) * 1e6 / (60 * n);
+      hits.push({ m, P, CrReq, Sact, life, nlim });
+    }
+  });
+  hits.sort((a, b) => a.m.D - b.m.D);
+
+  let html = '';
+  if (hits.length === 0) {
+    html = '<table><tr><th>无满足约束的规格</th></tr><tr><td>' +
+      '库内 ' + curList().length + ' 个型号均不满足当前约束。建议：放宽寿命要求或减小载荷；' +
+      '改用承载能力更高的类型（球轴承 → 滚子轴承，或加大接触角）；升到更大截面系列（如 62 → 63）；' +
+      '或采用成对安装角接触球轴承（额定动载荷按 i<sup>0.7</sup>·Cr 计）。' +
+      '</td></tr></table>';
+  } else {
+    const shown = hits.slice(0, 8);
+    html = '<table><tr><th>推荐</th><th>型号</th><th>d × D (mm)</th><th>Cr (kN)</th>' +
+      '<th>计算载荷 P (N)</th><th>所需 C (kN)</th><th>预计寿命 (h)</th><th>S₀ 实际</th><th>极限转速</th><th>操作</th></tr>';
+    shown.forEach((h, i) => {
+      const star = i === 0 ? '<span class="star">⭐ </span>' : '';
+      html += '<tr>' +
+        '<td>' + star + (i === 0 ? '最小满足' : '备选') + '</td>' +
+        '<td>[' + h.m.brand + '] ' + h.m.id + '</td>' +
+        '<td>' + h.m.d + ' × ' + h.m.D + '</td>' +
+        '<td class="val">' + (h.m.Cr / 1000).toFixed(2) + '</td>' +
+        '<td class="val">' + h.P.toFixed(0) + '</td>' +
+        '<td class="val">' + (h.CrReq / 1000).toFixed(2) + '</td>' +
+        '<td class="val">' + h.life.toFixed(0) + '</td>' +
+        '<td class="val">' + h.Sact.toFixed(2) + '</td>' +
+        '<td class="val">' + (h.nlim ? h.nlim : '—') + '</td>' +
+        '<td><button class="btn mini" onclick="pick(\'' + h.m.id + '\')">选用</button></td>' +
+        '</tr>';
+    });
+    html += '</table><div class="small">约束：C ≥ 所需 C（含 f_w 与 a₁ 修正）、S₀ ≥ ' + S0 +
+      '、n ≤ 极限转速（无转速数据的型号自动跳过该项）· 按外径 D 由小到大排列，⭐ 为最小满足规格（' +
+      (lub === 'grease' ? '脂润滑' : '油润滑') + '口径）</div>';
+  }
+  $('recRes').innerHTML = html;
+  $('recRes').style.display = '';
+}
+
+function pick(id) {
+  $('bsel').value = id;
+  applySelModel();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// 初始化
+window.onload = function () {
+  onTypeChange();
+  rebuildSel();
+  if ($('btype').value === 'dgb') { $('bsel').value = '6208'; applySelModel(); }
+};
+</script>
+</body>
+</html>
