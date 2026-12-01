@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>齿条齿轮选型（回转→直线换算）· 机械非标自动化设计计算</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f7f4f0; color: #3a342e; line-height: 1.6; }
+  header { background: linear-gradient(135deg, #ff7a3c 0%, #e8442b 100%); color: #fff; padding: 22px 28px; text-align: center; }
+  header h1 { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  header p { font-size: 13px; opacity: .92; margin-top: 6px; }
+  .back { display: inline-block; margin: 14px 0 0 28px; padding: 10px 20px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 8px; box-shadow: 0 3px 10px rgba(232,68,43,.35); }
+  .back:hover { filter: brightness(1.05); }
+  .wrap { max-width: 1000px; margin: 18px auto 40px; padding: 0 18px; }
+  .panel { background: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 2px 14px rgba(0,0,0,.05); }
+  .panel h2 { font-size: 17px; color: #b3352b; margin-bottom: 16px; border-left: 5px solid #ff7a3c; padding-left: 12px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .form-grid .wide { grid-column: 1 / -1; }
+  label { display: block; font-size: 12px; color: #7a6f60; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #e3d8c8; border-radius: 8px; font-size: 14px; background: #fffdf9; }
+  input:focus, select:focus { outline: none; border-color: #ff7a3c; }
+  .btn { margin-top: 16px; padding: 11px 26px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color:#fff; border: none;
+    border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(232,68,43,.3); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.gray { background: linear-gradient(135deg,#9a9389,#716a60); }
+  .fig { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px; margin: 4px 0 8px; text-align: center; }
+  .fig figcaption { font-size: 12px; color: #7a6f60; margin-top: 8px; }
+  .result { margin-top: 16px; background: #fbf6ef; border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  .result table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .result th, .result td { border: 1px solid #ecdfcc; padding: 7px 9px; text-align: left; }
+  .result th { background: #f3e7d6; color: #6b5d4c; font-weight: 700; }
+  .result td.val { font-weight: 700; color: #2a2a2a; text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: #1f8a4c; font-weight: 700; }
+  .ng { color: #e8442b; font-weight: 700; }
+  .note { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #7a6f60; line-height: 1.9; margin-top: 16px; }
+  .note b { color: #b3352b; }
+  .star { color: #e8a200; }
+  .small { font-size: 11px; color: #a89b88; margin-top: 4px; }
+  footer { text-align: center; font-size: 12px; color: #a89b88; padding: 20px; }
+  footer a { color: #b3352b; }
+</style>
+<!-- ANALYTICS:START -->
+<script defer src="/assets/js/analytics.js"></script>
+<!-- ANALYTICS:END -->
+</head>
+<body>
+<header>
+  <h1>⚙️ 齿条齿轮选型（回转→直线换算）</h1>
+  <p>每转位移 L=π·d=π·m·z · 推力 F=μMg+Ma+F_p · 所需转矩 T=F·d/(2000·η·i) · 惯量折算 J=M·r² · 加速转矩 T_a=(J_m+J_ref)·α · 分离力 F·tan20°</p>
+</header>
+<a class="back" href="../index.html">← 返回工具集</a>
+
+<div class="wrap">
+
+  <!-- 面板① 运动与载荷参数 -->
+  <div class="panel">
+    <h2>① 运动与载荷参数</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 300" width="680" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="齿条齿轮传动布置示意图">
+        <defs>
+          <pattern id="rackteeth" x="0" y="0" width="16" height="12" patternUnits="userSpaceOnUse">
+            <polygon points="0,12 8,0 16,12" fill="#e8b98c" stroke="#c87a4a" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <!-- 齿条齿（锯齿 pattern 平铺） -->
+        <rect x="60" y="108" width="560" height="12" fill="url(#rackteeth)"/>
+        <!-- 齿条主体 -->
+        <rect x="60" y="120" width="560" height="38" fill="#f6ddc8" stroke="#c87a4a" stroke-width="1.4"/>
+        <!-- 导轨（齿条下方，两条平行线） -->
+        <line x1="60" y1="170" x2="620" y2="170" stroke="#b98a5f" stroke-width="3"/>
+        <line x1="60" y1="178" x2="620" y2="178" stroke="#b98a5f" stroke-width="1.4"/>
+        <!-- 滑台/负载 -->
+        <rect x="200" y="196" width="200" height="46" rx="4" fill="#f3e7d6" stroke="#b98a5f" stroke-width="1.4"/>
+        <text x="300" y="224" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">滑台 + 负载  M (kg)</text>
+        <!-- 小齿轮：齿顶圆 / 齿根圆 / 分度圆（虚线）/ 轮毂 -->
+        <circle cx="300" cy="78" r="50" fill="#fdf8f2" stroke="#c87a4a" stroke-width="1.4"/>
+        <circle cx="300" cy="78" r="34" fill="#f6ddc8" stroke="#c87a4a" stroke-width="1"/>
+        <circle cx="300" cy="78" r="42" fill="none" stroke="#e62e2e" stroke-width="1.3" stroke-dasharray="6 4"/>
+        <circle cx="300" cy="78" r="12" fill="#e8b98c" stroke="#b98a5f" stroke-width="1.4"/>
+        <!-- 齿线（10 条径向） -->
+        <g stroke="#c87a4a" stroke-width="1.2">
+          <line x1="300" y1="44" x2="300" y2="28"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(36 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(72 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(108 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(144 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(180 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(216 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(252 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(288 300 78)"/>
+          <line x1="300" y1="44" x2="300" y2="28" transform="rotate(324 300 78)"/>
+        </g>
+        <!-- 啮合点 -->
+        <circle cx="300" cy="120" r="4" fill="#e8442b"/>
+        <text x="316" y="136" font-size="11" font-weight="700" fill="#e8442b">啮合节点</text>
+        <!-- 分度圆直径标注 -->
+        <line x1="300" y1="78" x2="342" y2="78" stroke="#8a6a3f" stroke-width="1"/>
+        <text x="352" y="74" font-size="12" font-weight="700" fill="#8a6a3f">d = m·z</text>
+        <!-- 速度箭头 -->
+        <line x1="380" y1="252" x2="500" y2="252" stroke="#e62e2e" stroke-width="4"/>
+        <polygon points="510,252 492,244 492,260" fill="#e62e2e"/>
+        <text x="440" y="242" font-size="12" font-weight="700" fill="#e62e2e" text-anchor="middle">v (m/s)</text>
+        <!-- 推力箭头（沿齿条方向） -->
+        <line x1="90" y1="139" x2="180" y2="139" stroke="#2b6cb0" stroke-width="4"/>
+        <polygon points="190,139 172,131 172,147" fill="#2b6cb0"/>
+        <text x="205" y="143" font-size="12" font-weight="700" fill="#2b6cb0">F_t 推力</text>
+        <!-- 公式提示 -->
+        <text x="20" y="24" font-size="12" fill="#7a6f60">每转位移 L = π·d = π·m·z（mm/rev）　分度圆 d = m·z</text>
+        <text x="20" y="42" font-size="12" fill="#7a6f60">齿距（周节）p = π·m　齿顶圆 d_a = m·(z+2)</text>
+        <text x="20" y="60" font-size="12" fill="#7a6f60">小齿轮转速 n = v·60000/(π·d)（r/min）</text>
+        <text x="600" y="292" font-size="11" fill="#a89b88" text-anchor="end">导轨</text>
+      </svg>
+      <figcaption>图 1　齿条齿轮传动布置（小齿轮分度圆与齿条分度线相切，齿顶伸入齿槽）</figcaption>
+    </div>
+    <div class="form-grid">
+      <div><label>传动形式</label>
+        <select id="rkDir">
+          <option value="h">水平传动（推力 = 摩擦 + 惯性 + 工艺力）</option>
+          <option value="v">垂直传动（推力 = 重力 + 惯性 + 工艺力）</option>
+        </select>
+      </div>
+      <div><label>运动件总质量 M (kg)</label><input id="rkM" type="text" value="100"></div>
+      <div><label>导轨摩擦系数 μ</label>
+        <select id="rkMu" class="wide">
+          <option value="0.005">0.005 — 滚柱直线导轨（重载高精度）</option>
+          <option value="0.01" selected>0.010 — 滚珠直线导轨（常用，μ 极低，勿用 0.1 估算）</option>
+          <option value="0.02">0.020 — 滚珠直线导轨（一般工况 / 有少量预紧）</option>
+          <option value="0.05">0.050 — 滚轮导轨 / 重载滚子</option>
+          <option value="0.10">0.100 — 滑动导轨（有润滑）</option>
+          <option value="0.15">0.150 — 滑动导轨（一般）</option>
+          <option value="0.20">0.200 — 滑动导轨（无润滑 / 轻载）</option>
+        </select>
+      </div>
+      <div><label>最大加速度 a (m/s²)</label><input id="rka" type="text" value="2"></div>
+      <div><label>加速时间 t_a (s)</label><input id="rkta" type="text" value="0.2"></div>
+      <div><label>最大速度 v (m/s)</label><input id="rkv" type="text" value="1"></div>
+      <div><label>工艺阻力 F_p (N)（切削力 / 推料力等，无则填 0）</label><input id="rkFp" type="text" value="0"></div>
+      <div><label>模数 m (mm)</label>
+        <select id="rkm">
+          <option value="1">m1</option>
+          <option value="1.5">m1.5</option>
+          <option value="2" selected>m2</option>
+          <option value="2.5">m2.5</option>
+          <option value="3">m3</option>
+          <option value="4">m4</option>
+          <option value="5">m5</option>
+          <option value="6">m6</option>
+          <option value="8">m8</option>
+        </select>
+      </div>
+      <div><label>小齿轮齿数 z（≥17 免根切）</label><input id="rkz" type="text" value="20"></div>
+      <div><label>减速比 i = 电机转速/小齿轮转速（直连填 1）</label><input id="rki" type="text" value="5"></div>
+      <div><label>传动总效率 η（含啮合+减速机+轴承）</label>
+        <select id="rke" class="wide">
+          <option value="0.95">0.95 — 斜齿齿条 + 直连（无减速机）</option>
+          <option value="0.92">0.92 — 直齿齿条 + 直连（无减速机）</option>
+          <option value="0.88">0.88 — 斜齿齿条 + 行星减速机</option>
+          <option value="0.85" selected>0.85 — 直齿齿条 + 行星减速机（常用保守取值）</option>
+          <option value="0.80">0.80 — 直齿齿条 + 蜗轮蜗杆减速机</option>
+          <option value="0.70">0.70 — 多级传动 / 含同步带一级</option>
+        </select>
+      </div>
+      <div><label>安全系数 S_B</label>
+        <select id="rkSB">
+          <option value="1.5">1.5 — 轻载、无冲击</option>
+          <option value="2" selected>2.0 — 水平驱动（推荐下限）</option>
+          <option value="2.5">2.5 — 冲击载荷 / 定位精度要求高</option>
+          <option value="3">3.0 — 垂直驱动（推荐下限）</option>
+          <option value="4">4.0 — 垂直 + 重冲击（人机安全相关）</option>
+        </select>
+      </div>
+      <div><label>工况系数 K_A</label>
+        <select id="rkKA">
+          <option value="1.0" selected>1.00 — 载荷平稳（均匀输送、离心泵）</option>
+          <option value="1.25">1.25 — 中等冲击（一般机床、起重机）</option>
+          <option value="1.5">1.50 — 较重冲击（破碎、冲压）</option>
+          <option value="1.75">1.75 — 重冲击（重型破碎、恶劣工况）</option>
+        </select>
+      </div>
+      <div><label>小齿轮质量 M_p (kg)（用于惯量，可填 0 忽略）</label><input id="rkMp" type="text" value="1.5"></div>
+      <div><label>电机转子惯量 J_m (kg·cm²)（伺服样本常以 ×10⁻⁴ kg·m² 标注）</label><input id="rkJm" type="text" value="2"></div>
+      <div><label>电机额定转矩 (N·m)（留空 = 只输出需求值，不做校核）</label><input id="rkTr" type="text" value=""></div>
+      <div><label>电机峰值转矩 (N·m)（留空 = 不校核）</label><input id="rkTp" type="text" value=""></div>
+    </div>
+    <button class="btn" onclick="runCalc()">计算换算与校核</button>
+    <div class="small">注意：<b>齿条与齿轮必须同模数、同压力角（通常 20°）</b>；小齿轮齿数 ≥17 可避免根切，17 齿以下需变位（超出本工具范围）。垂直轴应把重力计入推力并在两侧都校核。</div>
+  </div>
+
+  <!-- 面板② 几何与运动换算 -->
+  <div class="panel">
+    <h2>② 几何与运动换算（回转 → 直线）</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 240" width="680" height="240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="分度圆展开为直线位移示意图">
+        <!-- 小齿轮分度圆 -->
+        <circle cx="110" cy="120" r="48" fill="#f6ddc8" fill-opacity="0.5" stroke="#e62e2e" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <circle cx="110" cy="120" r="8" fill="#e8b98c" stroke="#b98a5f" stroke-width="1.4"/>
+        <circle cx="158" cy="120" r="4" fill="#e8442b"/>
+        <text x="110" y="196" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">小齿轮 d = m·z</text>
+        <!-- 旋转箭头 -->
+        <path d="M110,62 A58,58 0 0,1 168,120" fill="none" stroke="#e62e2e" stroke-width="2.5"/>
+        <polygon points="172,124 158,118 164,110" fill="#e62e2e"/>
+        <text x="196" y="86" font-size="12" font-weight="700" fill="#e62e2e">1 转</text>
+        <!-- 展开虚线 -->
+        <line x1="158" y1="120" x2="230" y2="120" stroke="#b98a5f" stroke-width="1.2" stroke-dasharray="5 4"/>
+        <text x="194" y="110" font-size="11" fill="#a89b88" text-anchor="middle">展开</text>
+        <!-- 展开直线（每转位移） -->
+        <line x1="230" y1="120" x2="600" y2="120" stroke="#2b6cb0" stroke-width="4"/>
+        <line x1="230" y1="108" x2="230" y2="132" stroke="#2b6cb0" stroke-width="1.6"/>
+        <line x1="600" y1="108" x2="600" y2="132" stroke="#2b6cb0" stroke-width="1.6"/>
+        <text x="415" y="106" font-size="13" font-weight="700" fill="#2b6cb0" text-anchor="middle">L = π·d = π·m·z　(mm/rev)</text>
+        <!-- 周期刻度 -->
+        <line x1="277" y1="132" x2="277" y2="142" stroke="#2b6cb0" stroke-width="1"/>
+        <line x1="323" y1="132" x2="323" y2="142" stroke="#2b6cb0" stroke-width="1"/>
+        <line x1="370" y1="132" x2="370" y2="142" stroke="#2b6cb0" stroke-width="1"/>
+        <line x1="416" y1="132" x2="416" y2="142" stroke="#2b6cb0" stroke-width="1"/>
+        <line x1="462" y1="132" x2="462" y2="142" stroke="#2b6cb0" stroke-width="1"/>
+        <line x1="508" y1="132" x2="508" y2="142" stroke="#2b6cb0" stroke-width="1"/>
+        <line x1="554" y1="132" x2="554" y2="142" stroke="#2b6cb0" stroke-width="1"/>
+        <text x="415" y="158" font-size="11" fill="#a89b88" text-anchor="middle">每格 = 一个齿距 p = π·m，整条 = z 个齿距</text>
+        <!-- 说明 -->
+        <text x="20" y="222" font-size="12" fill="#7a6f60">齿条 = 半径无穷大的齿轮，无传统传动比；其"比"是一个转换常数：每转直线位移 L = π·m·z mm。</text>
+        <text x="20" y="36" font-size="12" fill="#7a6f60">线性速度 v = π·d·n / 60000（m/s，n 为小齿轮转速 r/min）</text>
+      </svg>
+      <figcaption>图 2　分度圆滚动展开：一转对应一个分度圆周长（π·d），即 z 个齿距</figcaption>
+    </div>
+    <button class="btn" onclick="runCalc()">同上（与面板① 同时计算）</button>
+    <div class="result" id="geoRes"></div>
+  </div>
+
+  <!-- 面板③ 载荷、转矩与惯量 -->
+  <div class="panel">
+    <h2>③ 载荷、转矩与惯量校核</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 200" width="680" height="200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="齿条受力分解示意图">
+        <!-- 齿条分度线 -->
+        <line x1="80" y1="120" x2="600" y2="120" stroke="#c87a4a" stroke-width="2.4"/>
+        <line x1="80" y1="120" x2="80" y2="140" stroke="#e3d8c8" stroke-width="1"/>
+        <line x1="600" y1="120" x2="600" y2="140" stroke="#e3d8c8" stroke-width="1"/>
+        <text x="660" y="126" font-size="11" fill="#a89b88" text-anchor="end">齿条分度线</text>
+        <!-- 啮合点 -->
+        <circle cx="300" cy="120" r="5" fill="#e8442b"/>
+        <!-- 切向力 Ft -->
+        <line x1="300" y1="120" x2="500" y2="120" stroke="#2b6cb0" stroke-width="4"/>
+        <polygon points="512,120 494,113 494,127" fill="#2b6cb0"/>
+        <text x="400" y="112" font-size="13" font-weight="700" fill="#2b6cb0" text-anchor="middle">切向力 F_t = 2T/d（驱动齿条运动）</text>
+        <!-- 分离力 Fr -->
+        <line x1="300" y1="120" x2="300" y2="44" stroke="#1f8a4c" stroke-width="4"/>
+        <polygon points="300,36 293,52 307,52" fill="#1f8a4c"/>
+        <text x="310" y="72" font-size="12" font-weight="700" fill="#1f8a4c">分离力 F_r ≈ 0.364·F_t</text>
+        <!-- 角度标注 -->
+        <path d="M336,120 A36,36 0 0,0 334,108" fill="none" stroke="#7a3fb0" stroke-width="1.4"/>
+        <text x="342" y="106" font-size="12" font-weight="700" fill="#7a3fb0">20°</text>
+        <text x="20" y="180" font-size="12" fill="#7a6f60">法向力沿啮合线作用；其切向分量推动齿条、径向分量（分离力）由导轨与安装结构承担，须计入导轨选型。</text>
+        <text x="20" y="30" font-size="12" fill="#7a6f60">齿条切向力与转矩：F_t = 2000·T_pin/d（T_pin 单位 N·m、d 单位 mm）</text>
+      </svg>
+      <figcaption>图 3　齿条受力分解：切向力驱动运动，分离力由导轨承担</figcaption>
+    </div>
+    <div class="result" id="dynRes"></div>
+    <div class="note">
+      <b>推力构成</b>：水平轴 F = μ·M·g + M·a + F_p；垂直轴 F = M·g + M·a + F_p（取上行加速的最严酷工况）。
+      其中 μ 对滚珠直线导轨约 0.01——用 0.1~0.15 估算会让整套驱动严重偏大。
+      <b>转矩</b>：T_pin = F·d/2000（N·m，理想无损耗），折算到电机轴 T_L = F·d/(2000·η·i)。
+      <b>惯量</b>：负载折算到小齿轮轴 J_load = M·(d/2000)²，再除以 i² 折算到电机轴；加速转矩 T_a = (J_m + J_ref)·α。
+      <b>峰值转矩</b> T_peak = T_L + T_a，所需电机额定转矩 ≥ T_peak·S_B·K_A。
+    </div>
+  </div>
+
+  <!-- 面板④ 模数-齿数组合对照 -->
+  <div class="panel">
+    <h2>④ 模数-齿数组合对照表</h2>
+    <button class="btn" onclick="showTable()">按当前载荷列出组合对照表</button>
+    <div class="result" id="tabRes"></div>
+    <div class="note">
+      <b>选型权衡</b>（齿条齿轮没有传动比，权衡全部体现在模数与齿数上）：
+      ① <b>小齿轮越小（m、z 小 → d 小）</b>：同样推力所需转矩越小，但每转位移小 → 要达到同一速度就要更高转速、更大角加速度（加速转矩上升）；
+      ② <b>小齿轮越大</b>：每转位移大、速度容易做高，但同样推力需要更大转矩；
+      ③ <b>模数越大</b>：齿条齿的弯曲与接触承载能力越强，适合大推力；但体积、价格与惯量上升。
+      <br><b>实践建议</b>：先按推力与结构空间定模数（重载取 m3~m6），再按所需速度与小齿轮寿命定齿数（推荐 z=20~30，高速时取大些减少滑动比），
+      速度不合适时<b>用减速机调</b>而不是一味加大齿数——这样齿条齿轮始终工作在合适的力-速区间。
+      <br><b>本例推荐</b>：优先选<b>齿数 z=20~24、模数满足推力</b>的组合；若所需转速过高（&gt;3000 r/min）则加大减速比 i。
+    </div>
+  </div>
+
+</div>
+<footer>
+  公式依据：ISO 6336 系列（齿面接触与齿根弯曲承载能力）、AGMA 2001-D04、
+  《机械设计手册》齿轮与齿条传动章节、米思米 / 亚特 / 精锐 APEX 齿条选型资料与 Firgelli / MachineCalcs 齿条齿轮计算器口径。<br>
+  本工具用于方案初选与快速校核：<b>齿条齿的弯曲/接触许用推力、允许转速、齿条安装精度与齿隙</b>须查厂商样本；
+  最终选型请以齿条厂商（含模数-热处理-许用切向力表）为准。本工具不含变位齿轮、内啮合与非 20° 压力角工况。
+</footer>
+
+<script>
+// ============================================================
+// 齿条齿轮传动计算
+// 单位约定：力 N、长度 mm、转矩 N·m、惯量 kg·m²、质量 kg、转速 r/min
+// ============================================================
+const G = 9.81;
+const DEG = Math.PI / 180;
+
+function $(id) { return document.getElementById(id); }
+function num(v) { const n = parseFloat(String(v).replace(/[^\d.\-]/g, '')); return isNaN(n) ? 0 : n; }
+
+// 单个组合的完整计算（给定载荷与几何，反算运动与转矩）
+function calcRack(o) {
+  const { dir, M, mu, a, ta, v, Fp, m, z, i, eta, SB, KA, Mp, Jm } = o;
+
+  // --- 几何 ---
+  const d = m * z;                       // 分度圆直径 mm
+  const da = m * (z + 2);                // 齿顶圆直径 mm
+  const df = m * (z - 2.5);              // 齿根圆直径 mm
+  const pc = Math.PI * m;                // 齿距（周节）mm
+  const Lrev = Math.PI * d;              // 每转位移 mm/rev = π·m·z
+  const rM = d / 2000;                   // 分度圆半径（m）
+
+  // --- 运动 ---
+  const nPin = v * 60000 / (Math.PI * d);   // 小齿轮转速 r/min
+  const nMot = nPin * i;                     // 电机转速 r/min
+  const alphaMot = 2 * Math.PI * nMot / (60 * Math.max(ta, 1e-6));  // 电机角加速度 rad/s²
+  const Lmot = Lrev / i;                     // 电机每转位移 mm
+
+  // --- 载荷 ---
+  const Ff = mu * M * G;                 // 摩擦阻力 N（水平用）
+  const Fg = M * G;                      // 重力 N（垂直用）
+  const Fa = M * a;                      // 惯性力 N
+  const Ftot = (dir === 'v' ? Fg : Ff) + Fa + Fp;   // 总推力需求 N
+  const Ft = Ftot;                       // 齿条切向力需求 N
+  const Fsep = Ft * Math.tan(20 * DEG);  // 分离力 N ≈ 0.364·Ft
+
+  // --- 转矩 ---
+  const Tpin = Ftot * d / 2000;                         // 小齿轮转矩 N·m（理想）
+  const TL = Ftot * d / (2000 * eta * i);               // 电机负载转矩 N·m（含效率与减速比）
+
+  // --- 惯量 ---
+  const Jload = M * rM * rM;                            // 负载折算到小齿轮轴 kg·m²
+  const Jpin = 0.5 * Mp * rM * rM;                      // 小齿轮自身转动惯量 kg·m²
+  const Jref = (Jload + Jpin) / (i * i);                // 折算到电机轴 kg·m²
+  const JmSI = Jm * 1e-4;                               // kg·cm² → kg·m²
+  const Ta = (JmSI + Jref) * alphaMot;                  // 加速转矩 N·m
+
+  // --- 合成 ---
+  const Tpeak = TL + Ta;                                // 峰值转矩 N·m（电机轴）
+  const Treq = Tpeak * SB * KA;                         // 含安全系数与工况系数所需额定转矩 N·m
+  const Pmech = Ftot * v / 1000;                        // 稳态机械功率 kW
+  const Preq = Tpeak * nMot / 9550;                     // 峰值处所需功率 kW
+
+  return {
+    d, da, df, pc, Lrev, rM, nPin, nMot, alphaMot, Lmot,
+    Ff, Fg, Fa, Ftot, Ft, Fsep, Tpin, TL,
+    Jload, Jpin, Jref, JmSI, Ta, Tpeak, Treq, Pmech, Preq,
+    okZ: z >= 17,
+    okF: Ftot > 0
+  };
+}
+
+let last = null;
+
+function readInputs() {
+  return {
+    dir: $('rkDir').value,
+    M: num($('rkM').value), mu: num($('rkMu').value),
+    a: num($('rka').value), ta: num($('rkta').value),
+    v: num($('rkv').value), Fp: num($('rkFp').value),
+    m: num($('rkm').value), z: Math.round(num($('rkz').value)), i: num($('rki').value),
+    eta: num($('rke').value), SB: num($('rkSB').value), KA: num($('rkKA').value),
+    Mp: num($('rkMp').value), Jm: num($('rkJm').value),
+    Tr: num($('rkTr').value), Tp: num($('rkTp').value)
+  };
+}
+
+function validate(o) {
+  const msgs = [];
+  if (o.M <= 0) msgs.push('运动件质量 M 必须为正');
+  if (o.a < 0) msgs.push('加速度 a 不能为负');
+  if (o.v <= 0) msgs.push('最大速度 v 必须为正');
+  if (o.m <= 0) msgs.push('模数 m 必须为正');
+  if (o.z < 17) msgs.push('小齿轮齿数 z 应 ≥ 17（17 以下需变位，超出本工具范围）');
+  if (o.i <= 0) msgs.push('减速比 i 必须为正（直连填 1）');
+  if (o.eta <= 0 || o.eta > 1) msgs.push('传动效率 η 应在 0~1 之间');
+  if (o.ta <= 0) msgs.push('加速时间 t_a 必须为正');
+  return msgs;
+}
+
+function runCalc() {
+  const o = readInputs();
+  const errs = validate(o);
+  if (errs.length) { alert('请检查输入：\n· ' + errs.join('\n· ')); return; }
+  const r = calcRack(o);
+  last = { o, r };
+  renderGeo(o, r);
+  renderDyn(o, r);
+  $('tabRes').innerHTML = '';
+}
+
+function renderGeo(o, r) {
+  $('geoRes').innerHTML =
+    '<table>' +
+    '<tr><th>项目</th><th>公式</th><th>结果</th></tr>' +
+    row('分度圆直径 d = m·z', o.m + ' × ' + o.z, r.d.toFixed(2) + ' mm') +
+    row('齿顶圆直径 d_a = m·(z+2)', o.m + ' × (' + o.z + '+2)', r.da.toFixed(2) + ' mm') +
+    row('齿根圆直径 d_f = m·(z−2.5)', o.m + ' × (' + o.z + '−2.5)', r.df.toFixed(2) + ' mm') +
+    row('齿距（周节）p = π·m', 'π × ' + o.m, r.pc.toFixed(4) + ' mm') +
+    row('小齿轮分度圆半径 r = d/2', r.d.toFixed(2) + ' / 2', (r.d / 2).toFixed(2) + ' mm') +
+    '<tr><td colspan="3" style="background:#f7ede0"><b>回转 → 直线换算</b></td></tr>' +
+    row('★ 每转直线位移 L = π·d = π·m·z', 'π × ' + r.d.toFixed(2) + '，亦 = ' + o.z + ' × ' + r.pc.toFixed(4), '<b>' + r.Lrev.toFixed(3) + ' mm/rev</b>') +
+    row('每齿位移（= 齿距 p）', 'π × ' + o.m, r.pc.toFixed(4) + ' mm') +
+    row('电机每转位移 L/i', r.Lrev.toFixed(3) + ' / ' + o.i, r.Lmot.toFixed(4) + ' mm') +
+    '<tr><td colspan="3" style="background:#f7ede0"><b>运动参数</b></td></tr>' +
+    row('小齿轮转速 n = v·60000/(π·d)', o.v + ' × 60000 / (π × ' + r.d.toFixed(2) + ')', r.nPin.toFixed(1) + ' r/min') +
+    row('电机转速 n_m = i·n', o.i + ' × ' + r.nPin.toFixed(1), '<b>' + r.nMot.toFixed(0) + ' r/min</b>') +
+    row('电机角加速度 α = 2π·n_m/(60·t_a)', '2π × ' + r.nMot.toFixed(0) + ' / (60 × ' + o.ta + ')', r.alphaMot.toFixed(0) + ' rad/s²') +
+    row('分度圆线速度校核 v = π·d·n/60000', '反算应与输入 ' + o.v + ' m/s 一致', (Math.PI * r.d * r.nPin / 60000).toFixed(4) + ' m/s') +
+    '</table>' +
+    '<div class="small">齿条没有传统意义上的传动比——它是半径无穷大的齿轮，"比"是一个<b>转换常数</b>：每转位移 = π·m·z mm。' +
+    '速度不够时优先用减速机调速，而不是一味加大齿数（大齿数会降低切向力）。</div>';
+}
+
+function renderDyn(o, r) {
+  const dirTxt = o.dir === 'v' ? '垂直（重力 + 惯性 + 工艺力）' : '水平（摩擦 + 惯性 + 工艺力）';
+  let html = '<table>';
+  html += '<tr><th>项目</th><th>公式 / 说明</th><th>结果</th></tr>';
+  html += '<tr><td colspan="3" style="background:#f7ede0"><b>推力需求分解（' + dirTxt + '）</b></td></tr>';
+  if (o.dir === 'v') {
+    html += row('重力 F_g = M·g', o.M + ' × 9.81', r.Fg.toFixed(2) + ' N');
+  } else {
+    html += row('摩擦阻力 F_f = μ·M·g', o.mu.toFixed(3) + ' × ' + o.M + ' × 9.81', r.Ff.toFixed(2) + ' N');
+  }
+  html += row('惯性力 F_a = M·a', o.M + ' × ' + o.a, r.Fa.toFixed(2) + ' N');
+  html += row('工艺阻力 F_p', '切削 / 推料等外部力', o.Fp.toFixed(2) + ' N');
+  html += row('★ 总推力需求 F = ΣF', '齿条处切向力 F_t', '<b>' + r.Ftot.toFixed(2) + ' N</b>');
+  html += row('分离力 F_r = F_t·tan20°', r.Ftot.toFixed(2) + ' × 0.36397', r.Fsep.toFixed(2) + ' N');
+  html += '<tr><td colspan="3" style="background:#f7ede0"><b>转矩（电机轴）</b></td></tr>';
+  html += row('小齿轮转矩 T_pin = F·d/2000', r.Ftot.toFixed(2) + ' × ' + r.d.toFixed(2) + ' / 2000', r.Tpin.toFixed(3) + ' N·m') +
+    row('电机负载转矩 T_L = F·d/(2000·η·i)', r.Ftot.toFixed(2) + ' × ' + r.d.toFixed(2) + ' / (2000 × ' + o.eta + ' × ' + o.i + ')', r.TL.toFixed(3) + ' N·m') +
+    row('由转矩反算切向力 F_t = 2000·T_pin/d', '校核用（应与总推力一致）', (2000 * r.Tpin / r.d).toFixed(2) + ' N');
+  html += '<tr><td colspan="3" style="background:#f7ede0"><b>惯量与加速转矩</b></td></tr>';
+  html += row('负载折算惯量 J_load = M·(d/2000)²', o.M + ' × (' + (r.rM).toFixed(4) + ')²', r.Jload.toFixed(6) + ' kg·m²') +
+    row('小齿轮惯量 J_pin = ½·M_p·(d/2000)²', '0.5 × ' + o.Mp + ' × ' + r.rM.toFixed(4) + '²', r.Jpin.toFixed(6) + ' kg·m²') +
+    row('折算到电机轴 J_ref = (J_load+J_pin)/i²', '(' + r.Jload.toFixed(6) + ' + ' + r.Jpin.toFixed(6) + ') / ' + o.i + '²', r.Jref.toFixed(6) + ' kg·m²') +
+    row('电机惯量 J_m', o.Jm + ' kg·cm² = ' + r.JmSI.toExponential(3) + ' kg·m²', r.JmSI.toFixed(6) + ' kg·m²') +
+    row('加速转矩 T_a = (J_m+J_ref)·α', '(' + r.JmSI.toFixed(6) + ' + ' + r.Jref.toFixed(6) + ') × ' + r.alphaMot.toFixed(0), '<b>' + r.Ta.toFixed(3) + ' N·m</b>') +
+    row('惯量比 J_ref/J_m', r.Jref.toFixed(6) + ' / ' + r.JmSI.toFixed(6), (r.JmSI > 0 ? (r.Jref / r.JmSI).toFixed(1) : '—'));
+  html += '<tr><td colspan="3" style="background:#f7ede0"><b>合成与校核</b></td></tr>';
+  html += row('峰值转矩 T_peak = T_L + T_a', r.TL.toFixed(3) + ' + ' + r.Ta.toFixed(3), '<b>' + r.Tpeak.toFixed(3) + ' N·m</b>') +
+    row('所需额定转矩 T_req = T_peak·S_B·K_A', r.Tpeak.toFixed(3) + ' × ' + o.SB + ' × ' + o.KA, '<b>' + r.Treq.toFixed(3) + ' N·m</b>') +
+    row('稳态机械功率 P = F·v/1000', r.Ftot.toFixed(2) + ' × ' + o.v + ' / 1000', r.Pmech.toFixed(4) + ' kW') +
+    row('峰值处所需功率 P_req = T_peak·n_m/9550', r.Tpeak.toFixed(3) + ' × ' + r.nMot.toFixed(0) + ' / 9550', r.Preq.toFixed(4) + ' kW');
+  html += '</table>';
+
+  // 校核区
+  html += '<table style="margin-top:14px">';
+  html += '<tr><th>校核项</th><th>计算值</th><th>要求</th><th>判定</th></tr>';
+  html += chkRow('小齿轮齿数 z', o.z + ' 齿', '≥ 17（避免根切）', r.okZ);
+  html += chkRow('小齿轮转速 n', r.nPin.toFixed(0) + ' r/min', '建议 ≤ 3000 r/min（超限应加大减速比 i）', r.nPin <= 3000);
+  html += chkRow('电机转速 n_m', r.nMot.toFixed(0) + ' r/min', '伺服常规 ≤ 3000（高转速型 ≤ 6000）', r.nMot <= 3000);
+  if (o.Tr > 0) {
+    html += chkRow('电机额定转矩校核', '需求 ' + r.Treq.toFixed(3) + ' N·m', '额定 ' + o.Tr.toFixed(3) + ' N·m', r.Treq <= o.Tr);
+  }
+  if (o.Tp > 0) {
+    html += chkRow('电机峰值转矩校核', '峰值 ' + r.Tpeak.toFixed(3) + ' N·m', '峰值 ' + o.Tp.toFixed(3) + ' N·m', r.Tpeak <= o.Tp);
+  }
+  html += '</table>';
+
+  const tips = [];
+  if (!r.okZ) tips.push('<span class="ng">齿数不足 17</span>：将根切削弱齿根，应增大齿数或采用变位齿轮（本工具不含变位）。');
+  if (r.nPin > 3000) tips.push('<span class="ng">小齿轮转速偏高</span>：' + r.nPin.toFixed(0) + ' r/min，建议加大减速比 i 或增大齿数（大齿数每转位移更大、转速更低）。');
+  if (r.nMot > 3000) tips.push('<span class="ng">电机转速偏高</span>：' + r.nMot.toFixed(0) + ' r/min，多数伺服额定 3000 r/min，请加大 i 或改用高速型电机。');
+  if (r.JmSI > 0 && r.Jref / r.JmSI > 10) tips.push('<span class="ng">惯量比偏大</span>：J_ref/J_m = ' + (r.Jref / r.JmSI).toFixed(1) + '，一般应 ≤ 10（精密定位 ≤ 5），建议增大减速比 i（惯量比按 1/i² 下降）或选大惯量电机。');
+  if (r.Ta > r.TL * 3 && r.TL > 0) tips.push('加速转矩远大于负载转矩（' + r.Ta.toFixed(3) + ' vs ' + r.TL.toFixed(3) + ' N·m）：属高速轴特征，延长加速时间 t_a 或减小 J_ref 可有效降低峰值转矩。');
+  if (r.Fsep > 0) tips.push('分离力 F_r = ' + r.Fsep.toFixed(1) + ' N 需由导轨与齿条安装座承担，务必计入直线导轨的当量载荷与齿条紧固螺栓校核。');
+  if (o.dir === 'v') tips.push('垂直轴：重力 ' + r.Fg.toFixed(1) + ' N 持续作用，须考虑断电抱闸（失电制动）；安全系数建议 ≥ 3。');
+  if (tips.length) html += '<div class="small" style="margin-top:10px">' + tips.join('<br>') + '</div>';
+
+  $('dynRes').innerHTML = html;
+}
+
+// ============================================================
+// 面板④ 模数-齿数组合对照表
+// ============================================================
+function showTable() {
+  const o = readInputs();
+  const errs = validate(o);
+  if (errs.length) { alert('请先在面板① 填写合法参数：\n· ' + errs.join('\n· ')); return; }
+
+  const MS = [1, 1.5, 2, 2.5, 3, 4, 5, 6];
+  const ZS = [17, 20, 24, 30];
+  const rows = [];
+  MS.forEach(m => {
+    ZS.forEach(z => {
+      const p = Object.assign({}, o, { m, z });
+      const r = calcRack(p);
+      rows.push({ m, z, r });
+    });
+  });
+
+  let html = '<div class="small">工况：' + (o.dir === 'v' ? '垂直' : '水平') +
+    '，M=' + o.M + ' kg，μ=' + o.mu + '，a=' + o.a + ' m/s²，v=' + o.v + ' m/s，F_p=' + o.Fp + ' N，' +
+    'i=' + o.i + '，η=' + o.eta + '，S_B=' + o.SB + '，K_A=' + o.KA + '；总推力需求 F = ' + calcRack(o).Ftot.toFixed(1) + ' N（所有组合相同，仅几何不同）。</div>';
+  html += '<table style="margin-top:8px"><tr><th>模数 m</th><th>齿数 z</th><th>分度圆 d (mm)</th><th>每转位移 L (mm/rev)</th>' +
+    '<th>小齿轮转速 (r/min)</th><th>小齿轮转矩 (N·m)</th><th>峰值转矩 T_peak (N·m)</th><th>所需额定转矩 (N·m)</th><th>分离力 (N)</th></tr>';
+  rows.forEach(({ m, z, r }) => {
+    html += '<tr><td>' + m + '</td><td>' + z + '</td>' +
+      '<td class="val">' + r.d.toFixed(1) + '</td>' +
+      '<td class="val">' + r.Lrev.toFixed(1) + '</td>' +
+      '<td class="val">' + r.nPin.toFixed(0) + '</td>' +
+      '<td class="val">' + r.Tpin.toFixed(2) + '</td>' +
+      '<td class="val">' + r.Tpeak.toFixed(2) + '</td>' +
+      '<td class="val">' + r.Treq.toFixed(2) + '</td>' +
+      '<td class="val">' + r.Fsep.toFixed(0) + '</td></tr>';
+  });
+  html += '</table>';
+  html += '<div class="small">同一列数值的横向对比即"权衡"本身：<b>d 越小</b>则每转位移越小、要达同一速度转速越高、加速转矩越大，但同样推力所需转矩越小（省电机转矩、费转速）。' +
+    '表中<b>分离力与模数无关</b>（只取决于总推力）——分离力始终等于 0.364·F，由导轨承担。' +
+    '<b>齿条齿的弯曲/接触许用推力随模数与热处理变化</b>，本表不含该项，须查厂商的"模数-热处理-许用切向力"表确认所选模数承载足够。</div>';
+  $('tabRes').innerHTML = html;
+}
+
+function row(k, f, v) { return '<tr><td>' + k + '</td><td>' + f + '</td><td class="val">' + v + '</td></tr>'; }
+function chkRow(k, v, lim, okFlag) {
+  return '<tr><td>' + k + '</td><td class="val">' + v + '</td><td>' + lim + '</td><td>' +
+    (okFlag ? '<span class="ok">✔ 通过</span>' : '<span class="ng">✘ 不足</span>') + '</td></tr>';
+}
+</script>
+</body>
+</html>
