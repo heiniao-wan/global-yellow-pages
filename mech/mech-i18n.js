@@ -24,14 +24,11 @@
       var key = CHIP_MAP[zh];
       if (!key || !ui[key]) return;
       chip.dataset.zh = zh;               // 记住原文，点击时还原给原筛选逻辑
+      if (chip.textContent.trim() === ui[key]) return;   // 已是目标语言，避免死循环
       if (!chip.__i18n) {
         chip.__i18n = true;
         // 捕获阶段先把中文放回去，让页面自己的筛选逻辑按中文匹配
         chip.addEventListener('click', function () { chip.textContent = chip.dataset.zh; }, true);
-        // 冒泡结束后整表重翻一次——点击可能触发列表重渲染，只改自己会漏
-        chip.addEventListener('click', function () {
-          setTimeout(function () { localizeChips(ui); }, 0);
-        });
       }
       chip.textContent = ui[key];
     });
@@ -73,6 +70,13 @@
 
     localizeCards(ui, tools);
     localizeChips(ui);
+
+    // 分类栏可能被页面自己的 render 整体重建，盯住它，重建后立刻补翻译
+    var bar = document.getElementById('catBar');
+    if (bar && !bar.__i18nObs) {
+      bar.__i18nObs = new MutationObserver(function () { localizeChips(ui); });
+      bar.__i18nObs.observe(bar, { childList: true });
+    }
 
     // 列表首屏才有「可用」标签，渲染后补一次
     document.querySelectorAll('.card .tag').forEach(function (tag) {
