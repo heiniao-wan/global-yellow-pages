@@ -71,11 +71,11 @@
     localizeCards(ui, tools);
     localizeChips(ui);
 
-    // 分类栏可能被页面自己的 render 整体重建，盯住它，重建后立刻补翻译
-    var bar = document.getElementById('catBar');
-    if (bar && !bar.__i18nObs) {
-      bar.__i18nObs = new MutationObserver(function () { localizeChips(ui); });
-      bar.__i18nObs.observe(bar, { childList: true });
+    // 分类栏会被页面自己的 render 整体重建（连容器一起换），
+    // 所以盯 body 而不是 catBar 本身，重建后立刻补翻译
+    if (!document.__i18nObs) {
+      document.__i18nObs = new MutationObserver(function () { localizeChips(ui); });
+      document.__i18nObs.observe(document.body, { childList: true, subtree: true });
     }
 
     // 列表首屏才有「可用」标签，渲染后补一次
