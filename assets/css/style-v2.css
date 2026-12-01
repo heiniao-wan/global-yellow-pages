@@ -231,6 +231,29 @@ mark { background: rgba(34, 211, 238, .22); color: inherit; border-radius: 3px; 
 }
 .topnav a:hover { color: var(--accent); text-shadow: 0 0 12px rgba(34, 211, 238, .6); }
 
+/* 机械工具箱：导航里唯一的彩色按钮（橙色，与工具箱页自身主题呼应） */
+.topnav a.nav-hot {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  margin: -5px 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7a45 0%, #f0403a 100%);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+  text-shadow: none;
+  box-shadow: 0 2px 12px rgba(240, 64, 58, .38);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.topnav a.nav-hot:hover {
+  color: #fff;
+  text-shadow: none;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 20px rgba(240, 64, 58, .55);
+}
+
 /* ═══════════════ 首屏 ═══════════════ */
 /* 区块进场渐显：JS 加 .js-on 后才启用，避免无 JS 时内容被藏 */
 .js-on .reveal { opacity: 0; transform: translateY(10px); }
