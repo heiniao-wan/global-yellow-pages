@@ -16,6 +16,27 @@
   if (lang === 'zh') return;          // 中文即页面原文，不用做事
   if (!/^(en|ja|ko)$/.test(lang)) return;
 
+  var CHIP_MAP = { '全部': 'all', '传动选型': 'cat_drive', '力学计算': 'cat_mech' };
+
+  function localizeChips(ui) {
+    document.querySelectorAll('.cat-chip').forEach(function (chip) {
+      var zh = chip.dataset.zh || chip.textContent.trim();
+      var key = CHIP_MAP[zh];
+      if (!key || !ui[key]) return;
+      chip.dataset.zh = zh;               // 记住原文，点击时还原给原筛选逻辑
+      if (!chip.__i18n) {
+        chip.__i18n = true;
+        // 捕获阶段先把中文放回去，让页面自己的筛选逻辑按中文匹配
+        chip.addEventListener('click', function () { chip.textContent = chip.dataset.zh; }, true);
+        // 冒泡结束后再翻回来
+        chip.addEventListener('click', function () {
+          setTimeout(function () { chip.textContent = ui[key]; }, 0);
+        });
+      }
+      chip.textContent = ui[key];
+    });
+  }
+
   function localizeCards(ui, tools) {
     document.querySelectorAll('#content .card').forEach(function (card) {
       var href = card.getAttribute('href') || '';
@@ -47,7 +68,16 @@
       if (ui.back_home) a.textContent = ui.back_home;
     });
 
+    var search = document.querySelector('#search');
+    if (search && ui.search_ph) search.setAttribute('placeholder', ui.search_ph);
+
     localizeCards(ui, tools);
+    localizeChips(ui);
+
+    // 列表首屏才有「可用」标签，渲染后补一次
+    document.querySelectorAll('.card .tag').forEach(function (tag) {
+      if (tag.textContent.trim() === '可用' && ui.tag_ok) tag.textContent = ui.tag_ok;
+    });
 
     // render() 每次筛选都会重建卡片，包一层在渲染后重新套用译文
     if (typeof window.render === 'function' && !window.__mechI18n) {
@@ -56,6 +86,10 @@
       window.render = function () {
         var r = orig.apply(this, arguments);
         localizeCards(ui, tools);
+        localizeChips(ui);
+        document.querySelectorAll('.card .tag').forEach(function (tag) {
+          if (tag.textContent.trim() === '可用' && ui.tag_ok) tag.textContent = ui.tag_ok;
+        });
         return r;
       };
     }
