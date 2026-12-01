@@ -9,7 +9,9 @@
       "back_tools": "← Back to toolkit",
       "all": "All tools",
       "cat_drive": "Drive Selection",
-      "cat_mech": "Mechanics"
+      "cat_mech": "Mechanics",
+      "search_ph": "🔍 Search tools, e.g. screw, motor, beam…",
+      "tag_ok": "Ready"
     },
     "ja": {
       "title": "機械設計ツールボックス",
@@ -19,7 +21,9 @@
       "back_tools": "← ツール一覧に戻る",
       "all": "すべてのツール",
       "cat_drive": "伝動選定",
-      "cat_mech": "力学計算"
+      "cat_mech": "力学計算",
+      "search_ph": "🔍 計算ツールを検索（例：ねじ、モータ、はり）",
+      "tag_ok": "利用可"
     },
     "ko": {
       "title": "기계 설계 툴박스",
@@ -29,89 +33,235 @@
       "back_tools": "← 도구 목록으로",
       "all": "전체 도구",
       "cat_drive": "전동 선정",
-      "cat_mech": "역학 계산"
+      "cat_mech": "역학 계산",
+      "search_ph": "🔍 계산 도구 검색 (예: 나사, 모터, 보)",
+      "tag_ok": "사용 가능"
     }
   },
   "tools": {
     "rack-pinion": {
-      "en": ["Rack & Pinion", "Rotary → Linear"],
-      "ja": ["ラック＆ピニオン", "回転 → 直線換算"],
-      "ko": ["랙 & 피니언", "회전 → 직선 환산"]
+      "en": [
+        "Rack & Pinion",
+        "Rotary → Linear"
+      ],
+      "ja": [
+        "ラック＆ピニオン",
+        "回転 → 直線換算"
+      ],
+      "ko": [
+        "랙 & 피니언",
+        "회전 → 직선 환산"
+      ]
     },
     "gear-strength": {
-      "en": ["Gear Strength", "Contact & Bending"],
-      "ja": ["歯車強度計算", "接触・曲げ"],
-      "ko": ["기어 강도", "접촉·굽힘"]
+      "en": [
+        "Gear Strength",
+        "Contact & Bending"
+      ],
+      "ja": [
+        "歯車強度計算",
+        "接触・曲げ"
+      ],
+      "ko": [
+        "기어 강도",
+        "접촉·굽힘"
+      ]
     },
     "chain-drive": {
-      "en": ["Chain Drive", "Roller Chain"],
-      "ja": ["チェーン伝動", "ローラチェーン"],
-      "ko": ["체인 전동", "롤러 체인"]
+      "en": [
+        "Chain Drive",
+        "Roller Chain"
+      ],
+      "ja": [
+        "チェーン伝動",
+        "ローラチェーン"
+      ],
+      "ko": [
+        "체인 전동",
+        "롤러 체인"
+      ]
     },
     "sync-belt": {
-      "en": ["Timing Belt", "Trapezoidal & Curved Tooth"],
-      "ja": ["タイミングベルト", "台形歯・円弧歯"],
-      "ko": ["타이밍 벨트", "사다리꼴·원호 치"]
+      "en": [
+        "Timing Belt",
+        "Trapezoidal & Curved Tooth"
+      ],
+      "ja": [
+        "タイミングベルト",
+        "台形歯・円弧歯"
+      ],
+      "ko": [
+        "타이밍 벨트",
+        "사다리꼴·원호 치"
+      ]
     },
     "bearing-select": {
-      "en": ["Bearing Selection", "8 types · Multi-brand"],
-      "ja": ["軸受選定", "8 種類・複数ブランド"],
-      "ko": ["베어링 선정", "8종·다브랜드"]
+      "en": [
+        "Bearing Selection",
+        "8 types · Multi-brand"
+      ],
+      "ja": [
+        "軸受選定",
+        "8 種類・複数ブランド"
+      ],
+      "ko": [
+        "베어링 선정",
+        "8종·다브랜드"
+      ]
     },
     "trapezoidal-screw": {
-      "en": ["Trapezoidal Screw", "Sliding Screw Drive"],
-      "ja": ["台形ねじ", "滑りねじ伝動"],
-      "ko": ["사다리꼴 나사", "미끄럼 나사 전동"]
+      "en": [
+        "Trapezoidal Screw",
+        "Sliding Screw Drive"
+      ],
+      "ja": [
+        "台形ねじ",
+        "滑りねじ伝動"
+      ],
+      "ko": [
+        "사다리꼴 나사",
+        "미끄럼 나사 전동"
+      ]
     },
     "servo-motor": {
-      "en": ["Servo Motor", "Screw-driven"],
-      "ja": ["サーボモータ", "ねじ駆動"],
-      "ko": ["서보 모터", "나사 구동"]
+      "en": [
+        "Servo Motor",
+        "Screw-driven"
+      ],
+      "ja": [
+        "サーボモータ",
+        "ねじ駆動"
+      ],
+      "ko": [
+        "서보 모터",
+        "나사 구동"
+      ]
     },
     "ball-screw": {
-      "en": ["Ball Screw", "Drive Selection"],
-      "ja": ["ボールねじ", "伝動選定"],
-      "ko": ["볼 나사", "전동 선정"]
+      "en": [
+        "Ball Screw",
+        "Drive Selection"
+      ],
+      "ja": [
+        "ボールねじ",
+        "伝動選定"
+      ],
+      "ko": [
+        "볼 나사",
+        "전동 선정"
+      ]
     },
     "spring-calc": {
-      "en": ["Spring Design", "Compression & Torsion"],
-      "ja": ["ばね計算", "圧縮・ねじり"],
-      "ko": ["스프링 계산", "압축·비틀림"]
+      "en": [
+        "Spring Design",
+        "Compression & Torsion"
+      ],
+      "ja": [
+        "ばね計算",
+        "圧縮・ねじり"
+      ],
+      "ko": [
+        "스프링 계산",
+        "압축·비틀림"
+      ]
     },
     "weld-check": {
-      "en": ["Weld Strength", "Fillet & Butt"],
-      "ja": ["溶接強度", "すみ肉・突合せ"],
-      "ko": ["용접 강도", "필릿·맞대기"]
+      "en": [
+        "Weld Strength",
+        "Fillet & Butt"
+      ],
+      "ja": [
+        "溶接強度",
+        "すみ肉・突合せ"
+      ],
+      "ko": [
+        "용접 강도",
+        "필릿·맞대기"
+      ]
     },
     "bolt-preload": {
-      "en": ["Bolted Joint Preload", "Clamping Force"],
-      "ja": ["ボルト締付け", "予張力・締付け力"],
-      "ko": ["볼트 체결", "예압·체결력"]
+      "en": [
+        "Bolted Joint Preload",
+        "Clamping Force"
+      ],
+      "ja": [
+        "ボルト締付け",
+        "予張力・締付け力"
+      ],
+      "ko": [
+        "볼트 체결",
+        "예압·체결력"
+      ]
     },
     "key-pin-check": {
-      "en": ["Key & Pin", "Shear & Bearing"],
-      "ja": ["キー・ピン", "せん断・圧縮"],
-      "ko": ["키·핀", "전단·압축"]
+      "en": [
+        "Key & Pin",
+        "Shear & Bearing"
+      ],
+      "ja": [
+        "キー・ピン",
+        "せん断・圧縮"
+      ],
+      "ko": [
+        "키·핀",
+        "전단·압축"
+      ]
     },
     "shaft-check": {
-      "en": ["Shaft Check", "Torsion & Combined"],
-      "ja": ["軸の強度", "ねじり・組合せ"],
-      "ko": ["축 강도", "비틀림·조합"]
+      "en": [
+        "Shaft Check",
+        "Torsion & Combined"
+      ],
+      "ja": [
+        "軸の強度",
+        "ねじり・組合せ"
+      ],
+      "ko": [
+        "축 강도",
+        "비틀림·조합"
+      ]
     },
     "beam-multi": {
-      "en": ["Beam Multi-load", "Superposition"],
-      "ja": ["はり多荷重", "重ね合わせ"],
-      "ko": ["보 다중 하중", "중첩"]
+      "en": [
+        "Beam Multi-load",
+        "Superposition"
+      ],
+      "ja": [
+        "はり多荷重",
+        "重ね合わせ"
+      ],
+      "ko": [
+        "보 다중 하중",
+        "중첩"
+      ]
     },
     "section-props": {
-      "en": ["Section Properties", "Area Moments"],
-      "ja": ["断面性能", "断面二次モーメント"],
-      "ko": ["단면 성질", "단면 2차 모멘트"]
+      "en": [
+        "Section Properties",
+        "Area Moments"
+      ],
+      "ja": [
+        "断面性能",
+        "断面二次モーメント"
+      ],
+      "ko": [
+        "단면 성질",
+        "단면 2차 모멘트"
+      ]
     },
     "beam-calc": {
-      "en": ["Beam Reactions", "Supports & Loads"],
-      "ja": ["はり反力", "支持・荷重"],
-      "ko": ["보 반력", "지지·하중"]
+      "en": [
+        "Beam Reactions",
+        "Supports & Loads"
+      ],
+      "ja": [
+        "はり反力",
+        "支持・荷重"
+      ],
+      "ko": [
+        "보 반력",
+        "지지·하중"
+      ]
     }
   }
 }
