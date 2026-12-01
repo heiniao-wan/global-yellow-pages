@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>齿轮强度计算（接触/弯曲·GB/T 3480 简化）· 机械非标自动化设计计算</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f7f4f0; color: #3a342e; line-height: 1.6; }
+  header { background: linear-gradient(135deg, #ff7a3c 0%, #e8442b 100%); color: #fff; padding: 22px 28px; text-align: center; }
+  header h1 { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  header p { font-size: 13px; opacity: .92; margin-top: 6px; }
+  .back { display: inline-block; margin: 14px 0 0 28px; padding: 10px 20px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 15px; border-radius: 8px; box-shadow: 0 3px 10px rgba(232,68,43,.35); }
+  .back:hover { filter: brightness(1.05); }
+  .wrap { max-width: 1000px; margin: 18px auto 40px; padding: 0 18px; }
+  .panel { background: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 22px; box-shadow: 0 2px 14px rgba(0,0,0,.05); }
+  .panel h2 { font-size: 17px; color: #b3352b; margin-bottom: 16px; border-left: 5px solid #ff7a3c; padding-left: 12px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .form-grid .wide { grid-column: 1 / -1; }
+  label { display: block; font-size: 12px; color: #7a6f60; margin-bottom: 4px; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid #e3d8c8; border-radius: 8px; font-size: 14px; background: #fffdf9; }
+  input:focus, select:focus { outline: none; border-color: #ff7a3c; }
+  .btn { margin-top: 16px; padding: 11px 26px; background: linear-gradient(135deg,#ff7a3c,#e8442b); color:#fff; border: none;
+    border-radius: 9px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 10px rgba(232,68,43,.3); }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.gray { background: linear-gradient(135deg,#9a9389,#716a60); }
+  .fig { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px; margin: 4px 0 8px; text-align: center; }
+  .fig figcaption { font-size: 12px; color: #7a6f60; margin-top: 8px; }
+  .result { margin-top: 16px; background: #fbf6ef; border-radius: 10px; padding: 14px 16px; }
+  .result table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .result th, .result td { border: 1px solid #ecdfcc; padding: 7px 9px; text-align: left; }
+  .result th { background: #f3e7d6; color: #6b5d4c; font-weight: 700; }
+  .result td.val { font-weight: 700; color: #2a2a2a; text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: #1f8a4c; font-weight: 700; }
+  .ng { color: #e8442b; font-weight: 700; }
+  .note { background: #fdf8f2; border: 1px solid #f0e2d0; border-radius: 10px; padding: 14px 16px; font-size: 13px; color: #7a6f60; line-height: 1.9; margin-top: 16px; }
+  .note b { color: #b3352b; }
+  .star { color: #e8a200; }
+  .small { font-size: 11px; color: #a89b88; margin-top: 4px; }
+  footer { text-align: center; font-size: 12px; color: #a89b88; padding: 20px; }
+  footer a { color: #b3352b; }
+</style>
+<!-- ANALYTICS:START -->
+<script defer src="/assets/js/analytics.js"></script>
+<!-- ANALYTICS:END -->
+</head>
+<body>
+<header>
+  <h1>⚙️ 齿轮强度计算（接触 / 弯曲）</h1>
+  <p>齿面接触 σH=ZH·ZE·Zε·√[2KT₁(u±1)/(b·d₁²·u)] · 齿根弯曲 σF=2KT₁·YFa·YSa·Yε/(b·m²·z₁) · 载荷系数 K=KA·KV·Kβ·Kα · 内置 YFa/YSa 与材料 σHlim/σFE 库</p>
+</header>
+<a class="back" href="../index.html">← 返回工具集</a>
+
+<div class="wrap">
+
+  <!-- 面板① 几何与工况 -->
+  <div class="panel">
+    <h2>① 齿轮几何参数与工况</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 300" width="680" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="渐开线齿轮啮合与受力示意图">
+        <!-- 小齿轮中心线与分度圆 -->
+        <circle cx="215" cy="150" r="72" fill="#f6ddc8" fill-opacity="0.5" stroke="#c87a4a" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <circle cx="215" cy="150" r="12" fill="#f3e7d6" stroke="#b98a5f" stroke-width="1.5"/>
+        <circle cx="465" cy="150" r="108" fill="#f6ddc8" fill-opacity="0.5" stroke="#c87a4a" stroke-width="1.6" stroke-dasharray="6 4"/>
+        <circle cx="465" cy="150" r="14" fill="#f3e7d6" stroke="#b98a5f" stroke-width="1.5"/>
+        <!-- 齿廓示意（小齿轮 8 个齿块，沿分度圆均布） -->
+        <g fill="#e8b98c" stroke="#c87a4a" stroke-width="1.2">
+          <polygon points="287,150 279,142 279,158"/>
+          <polygon points="265.9,200.9 255.6,196.6 261.6,191.1"/>
+          <polygon points="215,222 215,210 199,214"/>
+          <polygon points="164.1,200.9 174.4,196.6 168.4,191.1"/>
+          <polygon points="143,150 151,142 151,158"/>
+          <polygon points="164.1,99.1 174.4,103.4 168.4,108.9"/>
+          <polygon points="215,78 215,90 199,86"/>
+          <polygon points="265.9,99.1 255.6,103.4 261.6,108.9"/>
+        </g>
+        <!-- 大齿轮齿廓示意 -->
+        <g fill="#e8b98c" stroke="#c87a4a" stroke-width="1.2">
+          <polygon points="573,150 559,138 559,162"/>
+          <polygon points="524.4,226.6 507.4,220.2 517.6,210.3"/>
+          <polygon points="465,258 465,240 447,246"/>
+          <polygon points="405.6,226.6 422.6,220.2 412.4,210.3"/>
+          <polygon points="357,150 371,138 371,162"/>
+          <polygon points="405.6,73.4 422.6,79.8 412.4,89.7"/>
+          <polygon points="465,42 465,60 447,54"/>
+          <polygon points="524.4,73.4 507.4,79.8 517.6,89.7"/>
+        </g>
+        <!-- 中心连线与节点 -->
+        <line x1="215" y1="150" x2="573" y2="150" stroke="#b3352b" stroke-width="1.1" stroke-dasharray="5 4"/>
+        <circle cx="287" cy="150" r="4.5" fill="#e8442b"/>
+        <text x="287" y="140" font-size="11" font-weight="700" fill="#e8442b" text-anchor="middle">节点 P</text>
+        <!-- 切向力 Ft -->
+        <line x1="287" y1="150" x2="287" y2="196" stroke="#2b6cb0" stroke-width="3.5"/>
+        <polygon points="287,204 281,188 293,188" fill="#2b6cb0"/>
+        <text x="316" y="200" font-size="12" font-weight="700" fill="#2b6cb0">Ft = 2000T₁/d₁</text>
+        <!-- 径向力 Fr -->
+        <line x1="287" y1="150" x2="331" y2="150" stroke="#1f8a4c" stroke-width="3.5"/>
+        <polygon points="339,150 323,144 323,156" fill="#1f8a4c"/>
+        <text x="342" y="140" font-size="12" font-weight="700" fill="#1f8a4c">Fr = Ft·tanα</text>
+        <!-- 中心距 -->
+        <line x1="215" y1="150" x2="215" y2="274" stroke="#b3352b" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="465" y1="150" x2="465" y2="274" stroke="#b3352b" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <line x1="215" y1="274" x2="465" y2="274" stroke="#b3352b" stroke-width="1.2"/>
+        <line x1="215" y1="266" x2="215" y2="282" stroke="#b3352b" stroke-width="1.2"/>
+        <line x1="465" y1="266" x2="465" y2="282" stroke="#b3352b" stroke-width="1.2"/>
+        <text x="340" y="294" font-size="12" font-weight="700" fill="#b3352b" text-anchor="middle">中心距 a = m(z₁+z₂)/2</text>
+        <!-- 齿宽 b -->
+        <line x1="215" y1="46" x2="287" y2="46" stroke="#7a3fb0" stroke-width="3"/>
+        <line x1="215" y1="40" x2="215" y2="52" stroke="#7a3fb0" stroke-width="1.2"/>
+        <line x1="287" y1="40" x2="287" y2="52" stroke="#7a3fb0" stroke-width="1.2"/>
+        <text x="251" y="38" font-size="12" font-weight="700" fill="#7a3fb0" text-anchor="middle">齿宽 b</text>
+        <text x="215" y="130" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">d₁</text>
+        <text x="465" y="132" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">d₂</text>
+        <!-- 公式提示 -->
+        <text x="20" y="22" font-size="12" fill="#7a6f60">接触强度（点蚀）：σH = ZH·ZE·Zε·√[2KT₁(u±1)/(b·d₁²·u)] ≤ [σH]</text>
+        <text x="20" y="40" font-size="12" fill="#7a6f60">弯曲强度（断齿）：σF = 2KT₁·YFa·YSa·Yε/(b·m²·z₁) ≤ [σF]</text>
+      </svg>
+      <figcaption>图 1　渐开线齿轮啮合受力（切向力 Ft 与径向力 Fr，齿宽 b 沿轴向）</figcaption>
+    </div>
+    <div class="form-grid">
+      <div><label>传递功率 P (kW)</label><input id="gP" type="text" value="5"></div>
+      <div><label>小齿轮转速 n₁ (r/min)</label><input id="gn1" type="text" value="1450"></div>
+      <div><label>小齿轮齿数 z₁（直齿 ≥17）</label><input id="gz1" type="text" value="25"></div>
+      <div><label>大齿轮齿数 z₂（宜与 z₁ 互质）</label><input id="gz2" type="text" value="76"></div>
+      <div><label>法向模数 mₙ (mm)</label><input id="gmn" type="text" value="2"></div>
+      <div><label>齿宽 b (mm)（查表按齿宽系数 φd 取值）</label><input id="gb" type="text" value="40"></div>
+      <div><label>齿宽系数 φd = b/d₁（仅用于自动推荐时反算齿宽）</label>
+        <select id="gphid" class="wide">
+          <option value="1.0">1.0 — 齿轮对称布置于两轴承之间（最常用）</option>
+          <option value="0.8">0.8 — 齿轮非对称布置于两轴承之间</option>
+          <option value="0.6">0.6 — 齿轮悬臂布置（外伸端）</option>
+          <option value="1.2">1.2 — 对称布置、齿轮精度高、轴刚度大</option>
+          <option value="0.4">0.4 — 悬臂布置、轴刚度小</option>
+          <option value="0.3">0.3 — 开式齿轮传动（悬臂、精度低）</option>
+        </select>
+      </div>
+      <div><label>螺旋角 β (°)（0 = 直齿轮；斜齿常用 8~15）</label><input id="gbeta" type="text" value="0"></div>
+      <div><label>法向压力角 αₙ (°)</label>
+        <select id="gan">
+          <option value="20">20° — 标准压力角（最常用）</option>
+          <option value="22.5">22.5° — 高强度齿轮</option>
+          <option value="25">25° — 重载、抗弯要求高</option>
+        </select>
+      </div>
+      <div><label>精度等级（GB/T 10095.1，影响 KV）</label>
+        <select id="ggrade">
+          <option value="6">6 级 — 磨齿，精密分度 / 高速</option>
+          <option value="7" selected>7 级 — 磨齿 / 剃齿，机床、汽车</option>
+          <option value="8">8 级 — 滚齿 / 插齿，通用机械（常用）</option>
+          <option value="9">9 级 — 滚齿，起重机、一般机械</option>
+          <option value="10">10 级 — 滚齿 / 铸齿，农用机械、低速</option>
+        </select>
+      </div>
+      <div class="wide"><label>齿轮材料与热处理（小齿轮 / 大齿轮分别选，决定 σHlim、σFE 与齿面硬度）</label>
+        <select id="gmat1" class="wide" onchange="syncMat()">
+          <option value="45T">45 钢 调质（217~255 HBW）　σHlim=580　σFE=200 MPa</option>
+          <option value="45Z">45 钢 正火（169~217 HBW）　σHlim=520　σFE=180 MPa</option>
+          <option value="45G">45 钢 表面淬火（48~55 HRC）　σHlim=750　σFE=330 MPa</option>
+          <option value="40CrT">40Cr 调质（241~286 HBW）　σHlim=700　σFE=280 MPa</option>
+          <option value="42CrMoT">42CrMo 调质（280~320 HBW）　σHlim=760　σFE=310 MPa</option>
+          <option value="42CrMoG">42CrMo 感应淬火（50~55 HRC）　σHlim=900　σFE=350 MPa</option>
+          <option value="38CrMoAl">38CrMoAl 氮化（≥850 HV）　σHlim=1150　σFE=340 MPa</option>
+          <option value="20CrMnTi">20CrMnTi 渗碳淬火（58~62 HRC）　σHlim=1500　σFE=430 MPa</option>
+          <option value="20CrNiMo">20CrNiMo 渗碳淬火（58~62 HRC）　σHlim=1600　σFE=450 MPa</option>
+          <option value="QT600">QT600-3 球墨铸铁（190~270 HBW）　σHlim=420　σFE=180 MPa</option>
+          <option value="ZG310">ZG310-570 铸钢（163~197 HBW）　σHlim=380　σFE=160 MPa</option>
+        </select>
+        <select id="gmat2" class="wide" style="margin-top:8px">
+          <option value="45T">45 钢 调质（217~255 HBW）　σHlim=580　σFE=200 MPa</option>
+          <option value="45Z">45 钢 正火（169~217 HBW）　σHlim=520　σFE=180 MPa</option>
+          <option value="45G">45 钢 表面淬火（48~55 HRC）　σHlim=750　σFE=330 MPa</option>
+          <option value="40CrT" selected>40Cr 调质（241~286 HBW）　σHlim=700　σFE=280 MPa</option>
+          <option value="42CrMoT">42CrMo 调质（280~320 HBW）　σHlim=760　σFE=310 MPa</option>
+          <option value="42CrMoG">42CrMo 感应淬火（50~55 HRC）　σHlim=900　σFE=350 MPa</option>
+          <option value="38CrMoAl">38CrMoAl 氮化（≥850 HV）　σHlim=1150　σFE=340 MPa</option>
+          <option value="20CrMnTi">20CrMnTi 渗碳淬火（58~62 HRC）　σHlim=1500　σFE=430 MPa</option>
+          <option value="20CrNiMo">20CrNiMo 渗碳淬火（58~62 HRC）　σHlim=1600　σFE=450 MPa</option>
+          <option value="QT600">QT600-3 球墨铸铁（190~270 HBW）　σHlim=420　σFE=180 MPa</option>
+          <option value="ZG310">ZG310-570 铸钢（163~197 HBW）　σHlim=380　σFE=160 MPa</option>
+        </select>
+      </div>
+    </div>
+    <div class="small">提示：闭式软齿面（≤350 HBW）以<b>接触强度</b>为主，齿根弯曲通常富裕；闭式硬齿面（&gt;350 HBW）与开式传动以<b>弯曲强度</b>为主。小齿轮齿面硬度宜比大齿轮高 30~50 HBW，以利用"冷作硬化"效应。</div>
+  </div>
+
+  <!-- 面板② 载荷系数 -->
+  <div class="panel">
+    <h2>② 载荷系数 K = K_A · K_V · K_β · K_α</h2>
+    <div class="fig">
+      <svg viewBox="0 0 680 230" width="680" height="230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="齿向载荷分布与齿间载荷分配示意">
+        <!-- 齿宽方向偏载（左：理想均匀；右：实际偏载） -->
+        <rect x="70" y="70" width="200" height="52" fill="#f6ddc8" stroke="#c87a4a" stroke-width="1.4"/>
+        <text x="170" y="60" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">理想：沿齿宽载荷均布</text>
+        <path d="M70,122 L270,122" stroke="#1f8a4c" stroke-width="3"/>
+        <path d="M70,122 L270,122 L270,102 L70,102 Z" fill="#1f8a4c" fill-opacity="0.15" stroke="none"/>
+        <line x1="70" y1="122" x2="270" y2="122" stroke="#1f8a4c" stroke-width="1.2"/>
+        <text x="170" y="145" font-size="11" fill="#7a6f60" text-anchor="middle">K_β = 1（理论极限）</text>
+
+        <rect x="410" y="70" width="200" height="52" fill="#f6ddc8" stroke="#c87a4a" stroke-width="1.4"/>
+        <text x="510" y="60" font-size="12" font-weight="700" fill="#8a6a3f" text-anchor="middle">实际：轴/轴承变形致偏载</text>
+        <path d="M410,122 Q460,122 490,100 Q540,80 610,96" stroke="#e8442b" stroke-width="3" fill="none"/>
+        <line x1="410" y1="122" x2="610" y2="122" stroke="#b98a5f" stroke-width="1.2" stroke-dasharray="4 4"/>
+        <text x="510" y="145" font-size="11" fill="#7a6f60" text-anchor="middle">K_β &gt; 1（齿宽越宽越不利）</text>
+
+        <!-- 齿间载荷分配：多齿对分担 -->
+        <line x1="70" y1="196" x2="610" y2="196" stroke="#e3d8c8" stroke-width="1"/>
+        <rect x="70" y="176" width="90" height="20" fill="#e8b98c" stroke="#c87a4a" stroke-width="1.2"/>
+        <rect x="162" y="176" width="90" height="20" fill="#e8b98c" stroke="#c87a4a" stroke-width="1.2"/>
+        <rect x="254" y="176" width="90" height="20" fill="#e8b98c" stroke="#c87a4a" stroke-width="1.2" fill-opacity="0.45"/>
+        <text x="205" y="190" font-size="11" font-weight="700" fill="#7a3fb0" text-anchor="middle">齿1</text>
+        <text x="297" y="190" font-size="11" font-weight="700" fill="#7a3fb0" text-anchor="middle">齿2</text>
+        <text x="299" y="190" font-size="11" font-weight="700" fill="#7a3fb0" text-anchor="middle"></text>
+        <text x="345" y="190" font-size="11" font-weight="700" fill="#7a3fb0" text-anchor="middle">齿3（部分）</text>
+        <text x="470" y="190" font-size="12" font-weight="700" fill="#b3352b">K_α 反映多齿对分担的不均匀性</text>
+        <text x="70" y="222" font-size="12" fill="#7a6f60">K_A — 外部使用（工况）系数　K_V — 内部动载（精度/速度）系数</text>
+      </svg>
+      <figcaption>图 2　载荷系数的物理含义：K_β 齿向偏载、K_α 齿间分配不均</figcaption>
+    </div>
+    <div class="form-grid">
+      <div class="wide"><label>使用系数 K_A（原动机 × 工作机载荷特性）</label>
+        <select id="gKA" class="wide">
+          <option value="1.0">1.00 — 载荷均匀平稳（电动机带动发电机、均匀输送带、离心泵）</option>
+          <option value="1.25" selected>1.25 — 轻微冲击（电动机带动一般机床、通风机、均匀加载搅拌机）</option>
+          <option value="1.5">1.50 — 中等冲击（电动机带动往复泵、起重机、破碎机、球磨机）</option>
+          <option value="1.75">1.75 — 严重冲击（内燃机带动、轧机、冲床、重型破碎）</option>
+          <option value="1.1">1.10 — 均匀平稳主动 / 轻微冲击从动（多缸内燃机 + 一般输送）</option>
+          <option value="1.4">1.40 — 轻微冲击主动 / 中等冲击从动（单缸内燃机 + 压缩机）</option>
+        </select>
+      </div>
+      <div><label>动载系数 K_V（精度 7 级 + v≤5 m/s 时自动取 1.05）</label><input id="gKV" type="text" value=""></div>
+      <div><label>齿向载荷分布系数 K_β</label>
+        <select id="gKb" class="wide">
+          <option value="1.05">1.05 — 对称布置、φd≤0.6、精度高（6~7 级）</option>
+          <option value="1.12" selected>1.12 — 对称布置、φd=0.8~1.0、精度 7~8 级（常用）</option>
+          <option value="1.25">1.25 — 非对称布置、φd=0.8~1.0</option>
+          <option value="1.45">1.45 — 悬臂布置、φd=0.4~0.6（偏载明显）</option>
+          <option value="1.60">1.60 — 悬臂布置 + 齿宽大 / 精度低（8 级以上）</option>
+        </select>
+      </div>
+      <div><label>齿间载荷分配系数 K_α</label>
+        <select id="gKa" class="wide">
+          <option value="1.0">1.00 — 直齿轮、精度高（6~7 级）</option>
+          <option value="1.1" selected>1.10 — 直齿轮、精度 8 级（常用）</option>
+          <option value="1.2">1.20 — 直齿轮、精度 9~10 级</option>
+          <option value="1.15">1.15 — 斜齿轮、精度 7~8 级</option>
+          <option value="1.25">1.25 — 斜齿轮、精度 9 级</option>
+          <option value="1.4">1.40 — 精度低（10 级以上）或齿面未跑合</option>
+        </select>
+      </div>
+      <div class="wide"><label>设计寿命 t (h) 与使用系数（用于应力循环次数 N 与寿命系数 ZN/YN）</label><input id="gth" type="text" value="15000"></div>
+    </div>
+    <button class="btn" onclick="runCalc()">计算齿轮强度</button>
+    <div class="small">K_V 留空时按 ISO 6336-1 的简化拟合式自动估算：K_V = 1.05 + v·(精度级 − 5)/1000（v 为分度圆线速度 m/s，且不低于 1.05）；也可手动填入。K_β 与 K_α 无简式，务必按实际布置与精度从表中选取。</div>
+  </div>
+
+  <!-- 面板③ 结果 -->
+  <div class="panel">
+    <h2>③ 强度校核结果</h2>
+    <div class="result" id="chkRes"></div>
+    <div class="note">
+      <b>接触强度</b>：σH = Z_H·Z_E·Z_ε·√[2·K·T₁·(u+1)/(b·d₁²·u)]　其中 Z_H = √(2·cosβ_b/(cos²α_t·sinα_wt))（标准直齿 β=0、α=20° 时 Z_H=2.573，手册常近似记作 2.5）、
+      Z_E 为弹性系数（钢-钢 189.8 √MPa、钢-铸铁 165.4、铸铁-铸铁 146.0）、Z_ε = √((4−ε_α)/3)（直齿轮 ε_α 在 1.6~1.8 时约 0.87）。
+      <b>弯曲强度</b>：σF = 2·K·T₁·Y_Fa·Y_Sa·Y_ε/(b·m²·z₁)，Y_Fa/YSa 按当量齿数 z_v 由工具内置表插值，Y_ε = 0.25 + 0.75/ε_α。
+      许用应力 [σH] = σ_Hlim·Z_N/S_H·Z_L·Z_V·Z_R、[σF] = σ_FE·Y_N/S_F（本工具仅计入寿命系数 Z_N/Y_N 与最小安全系数，润滑与粗糙度有利因素留作储备）。
+      载荷系数对接触应力按 √K 放大、对弯曲应力按 K 线性放大。
+    </div>
+  </div>
+
+  <!-- 面板④ 系数库 -->
+  <div class="panel">
+    <h2>④ 系数与材料库</h2>
+    <button class="btn" onclick="showYfa()">查看 Y_Fa / Y_Sa 齿形系数表</button>
+    <button class="btn gray" onclick="showMat()">查看材料疲劳极限表</button>
+    <button class="btn gray" onclick="showZb()">查看载荷系数与重合度取值</button>
+    <div class="result" id="libRes"></div>
+    <div class="note">
+      <b>使用建议</b>：闭式软齿面齿轮按<b>接触强度</b>设计 d₁（或中心距 a）→ 再校核弯曲强度；
+      闭式硬齿面与开式齿轮按<b>弯曲强度</b>设计模数 m → 再校核接触强度。接触强度不足时应<b>加大 d₁ 或齿宽 b</b>（σH ∝ 1/√(b·d₁²)），
+      提高齿面硬度或改用高黏度极压齿轮油；弯曲强度不足时应<b>加大模数 m</b>（σF ∝ 1/m²，最有效），其次增大齿数或改善热处理。
+      中心距<b>不可直接提高接触强度而不同时增大齿宽</b>——加大中心距虽增大 d₁，但会降低重合度，需综合判断。
+    </div>
+  </div>
+
+</div>
+<footer>
+  公式依据 GB/T 3480.2-2021《直齿轮和斜齿轮承载能力计算 第 2 部分：齿面接触强度（点蚀）计算》、
+  GB/T 3480.3-2021（第 3 部分：齿根弯曲强度计算）、GB/T 3480.6-2018（第 6 部分：变载荷下的使用寿命计算，等效 ISO 6336）、
+  濮良贵《机械设计》齿轮传动章节与《机械设计手册》齿形系数 / 材料疲劳极限表。<br>
+  本工具为<b>工程简化计算</b>（未计入 Z_L/Z_V/Z_R/Z_W 等润滑与粗糙度修正、K_γ 均载系数、修形影响），
+  用于方案初选与快速校核，最终设计请以 KISSsoft / Romax 等专业软件或齿轮厂商样本为准。
+</footer>
+
+<script>
+// ============================================================
+// 基础工具函数
+// ============================================================
+const DEG = Math.PI / 180;
+function $(id) { return document.getElementById(id); }
+function num(v) { const n = parseFloat(String(v).replace(/[^\d.\-]/g, '')); return isNaN(n) ? 0 : n; }
+
+// ============================================================
+// 齿形系数 YFa 与应力修正系数 YSa（标准外齿轮 α=20°、h*a=1、ρ=0.38m）
+// 来源：《机械设计手册》/ 濮良贵《机械设计》表 9-5（按当量齿数 zv 插值）
+// ============================================================
+const YF = [
+  [17, 2.97, 1.52], [18, 2.91, 1.53], [19, 2.85, 1.54], [20, 2.80, 1.55],
+  [21, 2.76, 1.56], [22, 2.72, 1.57], [23, 2.69, 1.575], [24, 2.65, 1.58],
+  [25, 2.62, 1.59], [26, 2.60, 1.595], [27, 2.57, 1.60], [28, 2.55, 1.61],
+  [29, 2.53, 1.62], [30, 2.52, 1.625], [35, 2.45, 1.65], [40, 2.40, 1.67],
+  [45, 2.35, 1.68], [50, 2.32, 1.70], [60, 2.28, 1.73], [70, 2.24, 1.75],
+  [80, 2.22, 1.77], [90, 2.20, 1.78], [100, 2.18, 1.79], [150, 2.14, 1.83],
+  [200, 2.12, 1.865], [500, 2.06, 1.97]
+];
+
+function yfaOf(zv) {
+  const last = YF[YF.length - 1][0];
+  if (zv <= YF[0][0]) return { YFa: YF[0][1], YSa: YF[0][2] };
+  if (zv >= last) return { YFa: 2.06, YSa: 1.97 };
+  for (let i = 0; i < YF.length - 1; i++) {
+    const [z1, f1, s1] = YF[i], [z2, f2, s2] = YF[i + 1];
+    if (zv >= z1 && zv <= z2) {
+      const t = (zv - z1) / (z2 - z1);
+      return { YFa: f1 + t * (f2 - f1), YSa: s1 + t * (s2 - s1) };
+    }
+  }
+  return { YFa: 2.06, YSa: 1.97 };
+}
+
+// ============================================================
+// 材料库：σHlim 接触疲劳极限、σFE 弯曲疲劳极限（对称循环，MPa）
+// 来源：机械设计手册 / ISO 6336-5 材料质量等级 MQ 简化取值
+// ============================================================
+const MAT = {
+  '45T':      { name: '45 钢 调质',          hb: '217~255 HBW',    sH: 580,  sF: 200, soft: true },
+  '45Z':      { name: '45 钢 正火',          hb: '169~217 HBW',    sH: 520,  sF: 180, soft: true },
+  '45G':      { name: '45 钢 表面淬火',      hb: '48~55 HRC',      sH: 750,  sF: 330, soft: false },
+  '40CrT':    { name: '40Cr 调质',           hb: '241~286 HBW',    sH: 700,  sF: 280, soft: true },
+  '42CrMoT':  { name: '42CrMo 调质',         hb: '280~320 HBW',    sH: 760,  sF: 310, soft: true },
+  '42CrMoG':  { name: '42CrMo 感应淬火',     hb: '50~55 HRC',      sH: 900,  sF: 350, soft: false },
+  '38CrMoAl': { name: '38CrMoAl 氮化',       hb: '≥850 HV',        sH: 1150, sF: 340, soft: false },
+  '20CrMnTi': { name: '20CrMnTi 渗碳淬火',   hb: '58~62 HRC',      sH: 1500, sF: 430, soft: false },
+  '20CrNiMo': { name: '20CrNiMo 渗碳淬火',   hb: '58~62 HRC',      sH: 1600, sF: 450, soft: false },
+  'QT600':    { name: 'QT600-3 球墨铸铁',    hb: '190~270 HBW',    sH: 420,  sF: 180, soft: true },
+  'ZG310':    { name: 'ZG310-570 铸钢',      hb: '163~197 HBW',    sH: 380,  sF: 160, soft: true }
+};
+
+// 弹性系数 ZE（√MPa）
+const ZE_TABLE = { 'steel-steel': 189.8, 'steel-cast': 165.4, 'cast-cast': 146.0 };
+function zeOf(k1, k2) {
+  const softCast = k => (k === 'QT600' || k === 'ZG310');
+  const n = (softCast(k1) ? 1 : 0) + (softCast(k2) ? 1 : 0);
+  return n === 0 ? ZE_TABLE['steel-steel'] : (n === 1 ? ZE_TABLE['steel-cast'] : ZE_TABLE['cast-cast']);
+}
+
+// 寿命系数：接触 Z_N、弯曲 Y_N（软齿面按 N 的幂次，硬齿面 N=10⁷ 后趋于 1）
+function lifeCoef(N, hard) {
+  const Nref = 1e7;
+  if (N >= Nref) return { ZN: 1.0, YN: 1.0 };
+  if (hard) {
+    const ZN = Math.max(0.85, Math.min(1.3, Math.pow(5e7 / Math.max(N, 1e5), 0.0306)));
+    const YN = Math.max(0.85, Math.min(1.3, Math.pow(3e6 / Math.max(N, 1e5), 0.1017)));
+    return { ZN, YN };
+  }
+  const ZN = Math.max(0.90, Math.min(1.6, Math.pow(Nref / Math.max(N, 1e5), 0.0306)));
+  const YN = Math.max(0.85, Math.min(3.0, Math.pow(Nref / Math.max(N, 1e5), 0.108)));
+  return { ZN, YN };
+}
+
+// ============================================================
+// 主计算：一对齿轮副
+// ============================================================
+function calcPair(g) {
+  const { P, n1, z1, z2, mn, b, beta, an, grade, KA, KV, Kb, Ka, th, k1, k2, SHmin, SFmin } = g;
+  const u = z2 / z1;
+  const betaRad = beta * DEG;
+  const mn_t = mn / Math.cos(betaRad);                       // 端面模数
+  const d1 = mn_t * z1, d2 = mn_t * z2, a = (d1 + d2) / 2;   // 分度圆直径与中心距
+  const v = Math.PI * d1 * n1 / 60000;                        // 分度圆线速度 m/s
+  const phid = b / d1;
+
+  // K_V 自动估算（用户未填时）
+  const KVauto = Math.max(1.05, 1.05 + v * (grade - 5) / 1000);
+  const KVuse = KV > 0 ? KV : KVauto;
+  const K = KA * KVuse * Kb * Ka;
+
+  const T1 = 9550000 * P / n1;                                // N·mm（T=9.55e6·P/n，n 为 r/min）
+  const Ft = 2 * T1 / d1;                                     // N（T1 已为 N·mm，故系数为 2；若 T1 用 N·m 才是 2000T/d）
+  const Fr = Ft * Math.tan(an * DEG) / Math.cos(betaRad);
+  const Fa = Ft * Math.tan(betaRad);
+
+  // 重合度：端面 εα 按下式（αa 由齿顶圆几何求），斜齿另加 εβ
+  const alphaT = Math.atan(Math.tan(an * DEG) / Math.cos(betaRad));
+  // 标准安装（中心距 a=mₜ(z₁+z₂)/2）时啮合角 α_wt = α_t；
+  // 本工具不涉及变位与中心距调整，故取 α_wt = α_t，此时 Z_H 退化为 √(2/(cos²α_t·sinα_t))
+  const alphaWt = alphaT;
+  const db1 = d1 * Math.cos(alphaT), db2 = d2 * Math.cos(alphaT);
+  const ha = mn;                                              // 标准齿顶高
+  const da1 = d1 + 2 * ha, da2 = d2 + 2 * ha;
+  const aa1 = Math.acos(Math.min(1, db1 / da1));
+  const aa2 = Math.acos(Math.min(1, db2 / da2));
+  let ea = (z1 * (Math.tan(aa1) - Math.tan(alphaWt)) + z2 * (Math.tan(aa2) - Math.tan(alphaWt))) / (2 * Math.PI);
+  if (!isFinite(ea) || ea < 1) ea = 1.0;
+  const eb = b * Math.sin(betaRad) / (Math.PI * mn);           // 纵向重合度
+  const eTotal = ea + eb;
+
+  // 系数
+  const ZH = Math.sqrt(2 * Math.cos(betaRad) / (Math.pow(Math.cos(alphaT), 2) * Math.sin(alphaWt)));
+  const ZE = zeOf(k1, k2);
+  const Ze = Math.sqrt((4 - ea) / 3);
+  const Ye = 0.25 + 0.75 / ea;
+
+  // 各轮当量齿数
+  const zv1 = z1 / Math.pow(Math.cos(betaRad), 3);
+  const zv2 = z2 / Math.pow(Math.cos(betaRad), 3);
+  const Y1 = yfaOf(zv1), Y2 = yfaOf(zv2);
+
+  // 应力循环次数（单侧啮合 γ=1）
+  const N1 = 60 * 1 * n1 * th;
+  const N2 = N1 / u;
+  const M1 = MAT[k1], M2 = MAT[k2];
+  const L1 = lifeCoef(N1, !M1.soft), L2 = lifeCoef(N2, !M2.soft);
+
+  // 接触应力（按小齿轮分度圆 d₁ 口径，u 为齿数比）
+  const sH = ZH * ZE * Ze * Math.sqrt(2 * K * T1 * (u + 1) / (b * d1 * d1 * u));
+
+  // 弯曲应力（分别算两轮）
+  const sF1 = 2 * K * T1 * Y1.YFa * Y1.YSa * Ye / (b * mn * mn * z1);
+  const sF2 = 2 * K * T1 * Y2.YFa * Y2.YSa * Ye / (b * mn * mn * z1);
+
+  const sHp1 = M1.sH * L1.ZN / SHmin, sHp2 = M2.sH * L2.ZN / SHmin;
+  const sFp1 = M1.sF * L1.YN / SFmin, sFp2 = M2.sF * L2.YN / SFmin;
+
+  return {
+    u, d1, d2, a, v, phid, mn_t, KVuse, KVauto, KVgiven: KV > 0, K, T1, Ft, Fr, Fa,
+    ea, eb, eTotal, alphaT, ZH, ZE, Ze, Ye, zv1, zv2, Y1, Y2,
+    N1, N2, L1, L2, sH, sF1, sF2,
+    sHp: Math.min(sHp1, sHp2), sHp1, sHp2,
+    sFp1, sFp2,
+    M1, M2,
+    SH1: sHp1 / sH, SH2: sHp2 / sH,
+    SF1: sFp1 / sF1, SF2: sFp2 / sF2,
+    okH: sH <= Math.min(sHp1, sHp2),
+    okF1: sF1 <= sFp1, okF2: sF2 <= sFp2,
+    SHmin, SFmin
+  };
+}
+
+function readInputs() {
+  const g = {
+    P: num($('gP').value), n1: num($('gn1').value),
+    z1: Math.round(num($('gz1').value)), z2: Math.round(num($('gz2').value)),
+    mn: num($('gmn').value), b: num($('gb').value),
+    phid: num($('gphid').value),
+    beta: num($('gbeta').value), an: num($('gan').value),
+    grade: parseInt($('ggrade').value, 10),
+    k1: $('gmat1').value, k2: $('gmat2').value,
+    KA: num($('gKA').value), KV: num($('gKV').value),
+    Kb: num($('gKb').value), Ka: num($('gKa').value),
+    th: num($('gth').value),
+    SHmin: 1.0, SFmin: 1.4
+  };
+  return g;
+}
+
+function validate(g) {
+  const msgs = [];
+  if (g.P <= 0) msgs.push('功率 P 必须为正');
+  if (g.n1 <= 0) msgs.push('转速 n₁ 必须为正');
+  if (g.z1 < 17) msgs.push('小齿轮齿数 z₁ 应 ≥ 17（否则需变位，超出本工具范围）');
+  if (g.z2 <= g.z1) msgs.push('大齿轮齿数 z₂ 应大于 z₁（本工具用于减速传动）');
+  if (g.mn <= 0) msgs.push('模数 mₙ 必须为正');
+  if (g.b <= 0) msgs.push('齿宽 b 必须为正');
+  if (g.th <= 0) msgs.push('设计寿命 t 必须为正');
+  return msgs;
+}
+
+let lastPair = null;
+
+function runCalc() {
+  const g = readInputs();
+  const errs = validate(g);
+  if (errs.length) { alert('请检查输入：\n· ' + errs.join('\n· ')); return; }
+  const r = calcPair(g);
+  lastPair = { g, r };
+  renderChk(g, r);
+}
+
+function renderChk(g, r) {
+  const M1 = r.M1, M2 = r.M2;
+  const pct = (x, y) => (x / y * 100).toFixed(1) + '%';
+  let html = '<table>';
+  html += '<tr><th>项目</th><th>公式 / 说明</th><th>结果</th></tr>';
+  html += row('传动比 u = z₂/z₁', g.z2 + ' / ' + g.z1, r.u.toFixed(3));
+  html += row('分度圆直径 d₁ / d₂ = mₙ·z/cosβ', 'mₙ=' + g.mn + '，β=' + g.beta + '°（mₜ=' + r.mn_t.toFixed(3) + ' mm）',
+    r.d1.toFixed(2) + ' / ' + r.d2.toFixed(2) + ' mm');
+  html += row('中心距 a = mₜ(z₁+z₂)/2', '(' + r.d1.toFixed(2) + ' + ' + r.d2.toFixed(2) + ')/2', r.a.toFixed(3) + ' mm');
+  html += row('分度圆线速度 v = πd₁n₁/60000', 'π×' + r.d1.toFixed(2) + '×' + g.n1 + '/60000', r.v.toFixed(3) + ' m/s');
+  html += row('齿宽系数 φd = b/d₁', g.b + ' / ' + r.d1.toFixed(2), r.phid.toFixed(3));
+  html += row('小齿轮转矩 T₁ = 9.55×10⁶·P/n₁', '9.55e6 × ' + g.P + ' / ' + g.n1, r.T1.toFixed(0) + ' N·mm');
+  html += row('切向力 Ft = 2000T₁/d₁', '2000 × ' + r.T1.toFixed(0) + ' / ' + r.d1.toFixed(2), r.Ft.toFixed(1) + ' N');
+  html += row('径向力 Fr = Ft·tanαₙ/cosβ', '供轴与轴承设计取用', r.Fr.toFixed(1) + ' N');
+  if (g.beta > 0) html += row('轴向力 Fa = Ft·tanβ', '斜齿轮必配推力轴承', r.Fa.toFixed(1) + ' N');
+  html += row('端面重合度 ε_α', 'ε_α=(z₁(tanα_a1−tanα_t)+z₂(tanα_a2−tanα_t))/2π', r.ea.toFixed(3));
+  if (g.beta > 0) html += row('纵向重合度 ε_β = b·sinβ/(πmₙ)', 'ε_β>1 时传动平稳、K_β 可减小', r.eb.toFixed(3));
+  html += row('载荷系数 K = K_A·K_V·K_β·K_α',
+    g.KA.toFixed(2) + ' × ' + r.KVuse.toFixed(3) + (r.KVgiven ? '（手填）' : '（自动）') + ' × ' + g.Kb.toFixed(2) + ' × ' + g.Ka.toFixed(2),
+    r.K.toFixed(3));
+  html += '</table>';
+
+  html += '<table style="margin-top:14px">';
+  html += '<tr><th>校核项</th><th>计算应力</th><th>许用应力</th><th>安全系数</th><th>判定</th></tr>';
+  html += chkRow2('齿面接触强度 σ_H', r.sH.toFixed(1) + ' MPa',
+    'min([σ_H]) = ' + r.sHp.toFixed(1) + ' MPa（S_Hmin=' + g.SHmin + '）',
+    'S_H = ' + Math.min(r.SH1, r.SH2).toFixed(2), r.okH);
+  html += chkRow2('齿根弯曲强度 σ_F（小齿轮 z₁=' + g.z1 + '）', r.sF1.toFixed(1) + ' MPa',
+    '[σ_F]₁ = ' + r.sFp1.toFixed(1) + ' MPa（S_Fmin=' + g.SFmin + '）',
+    'S_F = ' + r.SF1.toFixed(2), r.okF1);
+  html += chkRow2('齿根弯曲强度 σ_F（大齿轮 z₂=' + g.z2 + '）', r.sF2.toFixed(1) + ' MPa',
+    '[σ_F]₂ = ' + r.sFp2.toFixed(1) + ' MPa（S_Fmin=' + g.SFmin + '）',
+    'S_F = ' + r.SF2.toFixed(2), r.okF2);
+  html += '</table>';
+
+  html += '<table style="margin-top:14px">';
+  html += '<tr><th>系数明细</th><th>取值</th><th>说明</th></tr>';
+  html += row('节点区域系数 Z_H', r.ZH.toFixed(3), 'Z_H=√(2cosβ/(cos²α_t·sinα_wt))；标准直齿 ≈2.5');
+  html += row('弹性系数 Z_E', r.ZE.toFixed(1) + ' √MPa', M1.name + ' ↔ ' + M2.name);
+  html += row('重合度系数 Z_ε', r.Ze.toFixed(3), 'Z_ε=√((4−ε_α)/3)');
+  html += row('弯曲重合度系数 Y_ε', r.Ye.toFixed(3), 'Y_ε=0.25+0.75/ε_α');
+  html += row('当量齿数 z_v1 / z_v2', r.zv1.toFixed(1) + ' / ' + r.zv2.toFixed(1), '斜齿轮 z_v=z/cos³β');
+  html += row('Y_Fa·Y_Sa（小/大轮）', (r.Y1.YFa * r.Y1.YSa).toFixed(3) + ' / ' + (r.Y2.YFa * r.Y2.YSa).toFixed(3),
+    '小轮 Y_Fa=' + r.Y1.YFa.toFixed(3) + '、Y_Sa=' + r.Y1.YSa.toFixed(3) + '；大轮 Y_Fa=' + r.Y2.YFa.toFixed(3) + '、Y_Sa=' + r.Y2.YSa.toFixed(3));
+  html += row('应力循环次数 N₁ / N₂', r.N1.toExponential(2) + ' / ' + r.N2.toExponential(2), 'N=60·γ·n·t，γ=1（单侧啮合）');
+  html += row('寿命系数 Z_N（小/大轮）', r.L1.ZN.toFixed(3) + ' / ' + r.L2.ZN.toFixed(3), '本工具按 N 幂次拟合，硬齿面趋于 1.0');
+  html += row('寿命系数 Y_N（小/大轮）', r.L1.YN.toFixed(3) + ' / ' + r.L2.YN.toFixed(3), '同上，弯曲强度寿命系数裕度更大');
+  html += '</table>';
+
+  const tips = [];
+  if (!r.okH) tips.push('<span class="ng">接触强度不足</span>：应加大 d₁（σH∝1/d₁）或齿宽 b（σH∝1/√b），或提高齿面硬度 / 换更硬材料，或降低齿宽系数以外的偏载（改善布置使 K_β 降到 1.05~1.12）。');
+  if (!r.okF1 || !r.okF2) tips.push('<span class="ng">弯曲强度不足</span>：<b>加大模数 mₙ 最有效</b>（σF∝1/mₙ²），其次增大齿数 z₁ 或提高材料弯曲疲劳极限；开式传动应把模数放大 1.3~1.5 倍作磨损储备。');
+  if (r.phid > 1.2) tips.push('齿宽系数 φd=' + r.phid.toFixed(2) + ' 偏大，齿向偏载加剧（K_β 上升），宜减小齿宽或提高轴/轴承刚度。');
+  if (r.v > 15 && g.grade > 7) tips.push('线速度 v=' + r.v.toFixed(2) + ' m/s 偏高且精度等级较低，动载系数偏大，建议提高到 6~7 级精度（磨齿）。');
+  if (r.ea < 1.2) tips.push('端面重合度 ε_α=' + r.ea.toFixed(3) + ' 偏低，传动平稳性与噪声不利，可适当增大齿数。');
+  if (M1.soft && M2.soft && M1.sH <= M2.sH) tips.push('软齿面配对时小齿轮硬度宜比大齿轮高 30~50 HBW（如小轮 40Cr 调质 / 大轮 45 钢调质），本组小轮 σHlim 未高于大轮，建议调整。');
+  if (tips.length) html += '<div class="small" style="margin-top:10px">' + tips.join('<br>') + '</div>';
+
+  $('chkRes').innerHTML = html;
+}
+
+// ============================================================
+// 系数库展示
+// ============================================================
+function showYfa() {
+  let html = '<table><tr><th>当量齿数 z_v</th>';
+  YF.forEach(([z]) => { html += '<th>' + (z === 500 ? '∞' : z) + '</th>'; });
+  html += '</tr><tr><td><b>Y_Fa</b></td>';
+  YF.forEach(([, f]) => { html += '<td class="val">' + f.toFixed(2) + '</td>'; });
+  html += '</tr><tr><td><b>Y_Sa</b></td>';
+  YF.forEach(([, , s]) => { html += '<td class="val">' + s.toFixed(3) + '</td>'; });
+  html += '</tr></table>';
+  html += '<div class="small">基准齿形：α=20°、h*_a=1、c*=0.25、ρ_f=0.38m（标准外齿轮，GB/T 1356）；中间齿数按线性插值。' +
+    '齿数越多 Y_Fa 越小（齿根弯曲应力越低），但齿廓越接近齿条，接触强度也越低——故 σF 不足时<b>加大模数</b>优于加大齿数。</div>';
+  $('libRes').innerHTML = html;
+}
+
+function showMat() {
+  let html = '<table><tr><th>材料 / 热处理</th><th>齿面硬度</th><th>σ_Hlim (MPa)</th><th>σ_FE (MPa)</th><th>典型应用</th></tr>';
+  const apps = {
+    '45T': '低速轻载、一般传动', '45Z': '低速轻载', '45G': '高速中载 / 低速重载',
+    '40CrT': '中速中载（常用配对）', '42CrMoT': '重载、中速', '42CrMoG': '重载、耐冲击',
+    '38CrMoAl': '高速、需自润滑', '20CrMnTi': '重载、耐磨损（齿轮箱主流）',
+    '20CrNiMo': '重载、高可靠性', 'QT600': '低中速轻载、大直径', 'ZG310': '中速中载、大直径'
+  };
+  Object.keys(MAT).forEach(k => {
+    const m = MAT[k];
+    html += '<tr><td>' + m.name + '</td><td>' + m.hb + '</td><td class="val">' + m.sH + '</td><td class="val">' + m.sF +
+      '</td><td>' + (apps[k] || '') + '</td></tr>';
+  });
+  html += '</table><div class="small">数据为 GB/T 3480 / ISO 6336-5 材料质量等级 <b>MQ（中等质量，工业标准）</b> 的简化取值，' +
+    '已覆盖常见热处理工艺；实际设计请按手册原表结合齿面硬度、材料冶金质量（ME/ML）与失效概率要求取值。</div>';
+  $('libRes').innerHTML = html;
+}
+
+function showZb() {
+  let html = '<table><tr><th>系数</th><th>推荐取值</th><th>影响因素</th></tr>' +
+    row('使用系数 K_A', '1.0 ~ 1.75', '原动机与工作机载荷特性（均匀 / 轻微冲击 / 中等冲击 / 严重冲击）') +
+    row('动载系数 K_V', '1.02 ~ 1.30', '齿轮精度等级、分度圆线速度 v（精度越高、速度越低则越接近 1）') +
+    row('齿向载荷分布 K_β', '1.05 ~ 1.60', '齿轮在轴上的布置（对称 / 非对称 / 悬臂）、齿宽系数 φd、轴与轴承刚度') +
+    row('齿间载荷分配 K_α', '1.0 ~ 1.4', '精度等级、齿面跑合程度、直齿 / 斜齿') +
+    row('节点区域系数 Z_H', '≈2.5（直齿） / 2.2~2.4（斜齿）', '压力角 αₙ、螺旋角 β') +
+    row('弹性系数 Z_E', '189.8 / 165.4 / 146.0 √MPa', '钢-钢 / 钢-铸铁 / 铸铁-铸铁') +
+    row('最小安全系数 S_Hmin', '1.0 ~ 1.1（一般）', '可靠性要求高时取 1.25~1.5') +
+    row('最小安全系数 S_Fmin', '1.4 ~ 1.6（一般）', '断齿无预警，一般应高于接触强度安全系数') +
+    '</table><div class="small">本工具的 Y_Fa / Y_Sa 表来自《机械设计手册》标准外齿轮 α=20° 表，按当量齿数线性插值；' +
+    '内齿轮与变位齿轮的齿形系数不同（内齿轮 Y_Fa=2.65、Y_Sa=2.65），本工具不含变位与内啮合工况。</div>';
+  $('libRes').innerHTML = html;
+}
+
+function syncMat() { /* 占位：材料选择后由用户点击计算刷新 */ }
+
+function row(k, f, v) { return '<tr><td>' + k + '</td><td>' + f + '</td><td class="val">' + v + '</td></tr>'; }
+function chkRow2(k, v, lim, sf, okFlag) {
+  return '<tr><td>' + k + '</td><td class="val">' + v + '</td><td>' + lim + '</td><td class="val">' + sf + '</td><td>' +
+    (okFlag ? '<span class="ok">✔ 通过</span>' : '<span class="ng">✘ 不足</span>') + '</td></tr>';
+}
+</script>
+</body>
+</html>
