@@ -28,9 +28,9 @@
         chip.__i18n = true;
         // 捕获阶段先把中文放回去，让页面自己的筛选逻辑按中文匹配
         chip.addEventListener('click', function () { chip.textContent = chip.dataset.zh; }, true);
-        // 冒泡结束后再翻回来
+        // 冒泡结束后整表重翻一次——点击可能触发列表重渲染，只改自己会漏
         chip.addEventListener('click', function () {
-          setTimeout(function () { chip.textContent = ui[key]; }, 0);
+          setTimeout(function () { localizeChips(ui); }, 0);
         });
       }
       chip.textContent = ui[key];
