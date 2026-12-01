@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>截面属性计算 - 机械非标自动化设计计算工具集</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #faf7f4; color: #2d2a26; padding-bottom: 50px; }
+  header {
+    background: linear-gradient(135deg, #ff6b35 0%, #f7433b 50%, #e62e2e 100%);
+    color: #fff; padding: 26px 20px; text-align: center;
+  }
+  header .back { position: absolute; left: 16px; top: 18px; display: inline-block; padding: 9px 20px; background: #ffffff; color: #c8342a; text-decoration: none; font-size: 16px; font-weight: 700; border-radius: 999px; box-shadow: 0 2px 8px rgba(120,20,10,.35); transition: transform .15s, box-shadow .15s; }
+  header .back:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(120,20,10,.5); background: #fff5ef; }
+  header h1 { font-size: 22px; }
+  header p { font-size: 13px; opacity: .9; margin-top: 6px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 18px; }
+  .panel { background: #fff; border: 1px solid #eee5dc; border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+  .panel h2 { font-size: 16px; color: #b3352b; margin-bottom: 14px; padding-left: 9px; border-left: 4px solid #f7433b; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+  label { display: block; font-size: 13px; color: #6b645a; margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 9px 11px; border: 1px solid #e5ddd5; border-radius: 9px;
+    font-size: 14px; outline: none; background: #fff; color: #2d2a26;
+  }
+  input:focus, select:focus { border-color: #f7433b; }
+  .btn {
+    display: inline-block; margin-top: 18px; padding: 11px 34px; border: none; border-radius: 10px;
+    background: linear-gradient(135deg, #ff6b35, #e62e2e); color: #fff; font-size: 15px; cursor: pointer;
+  }
+  .btn:hover { opacity: .92; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #f0e7de; padding: 9px 12px; text-align: left; }
+  th { background: #fff3ec; color: #8c3220; font-weight: 600; white-space: nowrap; }
+  td { color: #2d2a26; }
+  td.v { font-weight: bold; color: #d24a35; white-space: nowrap; }
+  .note { font-size: 12.5px; color: #a89e92; line-height: 1.8; margin-top: 12px; }
+  svg.diag { width: 100%; max-width: 300px; display: block; margin: 8px auto 0; }
+</style>
+<!-- ANALYTICS:START -->
+<script defer src="/assets/js/analytics.js"></script>
+<!-- ANALYTICS:END -->
+</head>
+<body>
+<header style="position:relative">
+  <a class="back" href="../index.html">← 返回工具集</a>
+  <h1>📐 截面属性计算</h1>
+  <p>实心圆 / 圆管 / 矩形 / 空心矩形（方管）/ 自定义截面 · 惯性矩、截面模量、回转半径、每米质量<br>（公式依据《机械设计手册》材料力学篇）</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <h2>① 选择截面并输入尺寸</h2>
+    <div class="form-grid">
+      <div>
+        <label>截面类型</label>
+        <select id="sec">
+          <option value="tube">空心矩形（方管/矩形管）</option>
+          <option value="circle">实心圆</option>
+          <option value="pipe">圆管（空心圆）</option>
+          <option value="rect">矩形（实心）</option>
+          <option value="ibeam">工字钢（国标选型）</option>
+          <option value="hbeam">H型钢（国标选型）</option>
+          <option value="custom">自定义（输入 I / c）</option>
+        </select>
+      </div>
+      <div>
+        <label>材料密度（用于每米质量）</label>
+        <select id="mat">
+          <option value="7850">碳钢 / 合金钢（7850）</option>
+          <option value="7930">不锈钢 304（7930）</option>
+          <option value="2700">铝合金（2700）</option>
+          <option value="0">不计算质量</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid" style="margin-top:14px" id="fields">
+      <!-- 方管 -->
+      <div data-f="tube"><label>外宽 B（mm）</label><input id="tB" type="number" value="160"></div>
+      <div data-f="tube"><label>外高 H（mm）</label><input id="tH" type="number" value="160"></div>
+      <div data-f="tube"><label>壁厚 t（mm）</label><input id="tT" type="number" value="6"></div>
+      <!-- 实心圆 -->
+      <div data-f="circle" style="display:none"><label>直径 d（mm）</label><input id="cd" type="number" value="30"></div>
+      <!-- 圆管 -->
+      <div data-f="pipe" style="display:none"><label>外径 D（mm）</label><input id="pD" type="number" value="48"></div>
+      <div data-f="pipe" style="display:none"><label>壁厚 t（mm）</label><input id="pT" type="number" value="4"></div>
+      <!-- 矩形 -->
+      <div data-f="rect" style="display:none"><label>宽 b（mm，平行中性轴）</label><input id="rb" type="number" value="20"></div>
+      <div data-f="rect" style="display:none"><label>高 h（mm，垂直中性轴）</label><input id="rh" type="number" value="40"></div>
+      <!-- 自定义 -->
+      <div data-f="custom" style="display:none"><label>惯性矩 I（mm⁴）</label><input id="xI" type="number" value="10000"></div>
+      <div data-f="custom" style="display:none"><label>边缘距中性轴 c（mm）</label><input id="xc" type="number" value="10"></div>
+      <div data-f="custom" style="display:none"><label>截面积 A（mm²，可选）</label><input id="xA" type="number" value=""></div>
+      <!-- 工字钢 -->
+      <div data-f="ibeam" style="display:none"><label>工字钢型号（GB/T 706-2016）</label><select id="ibModel"></select></div>
+      <!-- H型钢 -->
+      <div data-f="hbeam" style="display:none"><label>H型钢规格（GB/T 11263-2017）</label><select id="hbModel"></select></div>
+    </div>
+    <button class="btn" onclick="calc()">开始计算</button>
+  </div>
+
+  <div class="panel" id="resultPanel" style="display:none">
+    <h2>② 计算结果</h2>
+    <table>
+      <tr>
+        <th>截面积 A（mm²）</th><td class="v" id="rA">—</td>
+        <th>轴惯性矩 I（mm⁴）</th><td class="v" id="rI">—</td>
+      </tr>
+      <tr>
+        <th>抗弯截面模量 Z（mm³）</th><td class="v" id="rZ">—</td>
+        <th>回转半径 i（mm）</th><td class="v" id="ri">—</td>
+      </tr>
+      <tr>
+        <th>极惯性矩 Ip（mm⁴）</th><td class="v" id="rIp">—</td>
+        <th>抗扭截面模量 Wt（mm³）</th><td class="v" id="rWt">—</td>
+      </tr>
+      <tr>
+        <th>理论质量（kg/m）</th><td class="v" id="rM">—</td>
+        <th>典型用途提示</th><td id="rTip">—</td>
+      </tr>
+      <tr id="rowYY" style="display:none">
+        <th>弱轴惯性矩 I<sub>y</sub>（mm⁴）</th><td class="v" id="rIy">—</td>
+        <th>弱轴截面模量 Z<sub>y</sub>（mm³）</th><td class="v" id="rZy">—</td>
+      </tr>
+    </table>
+    <div id="diagBox"></div>
+
+    <div class="note">
+      <b>公式依据（《机械设计手册》材料力学篇）：</b><br>
+      · 实心圆：A = πd²/4，I = Ip/2 = πd⁴/64，Z = πd³/32，Wt = πd³/16，i = d/4<br>
+      · 圆管：A = π(D²−d²)/4，I = π(D⁴−d⁴)/64，Z = π(D⁴−d⁴)/(32D)，Wt = π(D⁴−d⁴)/(16D)，i = √(D²+d²)/4<br>
+      · 矩形（绕水平中性轴弯）：A = b·h，I = b·h³/12，Z = b·h²/6，i = h/√12 ≈ 0.289h（圆截面外的抗扭用弹性扭转公式误差大，见提示）<br>
+      · 空心矩形（方管）：A = B·H − b·h，I = (B·H³ − b·h³)/12，Z = (B·H³ − b·h³)/(6H)（b=B−2t，h=H−2t）<br>
+      · 理论质量：m = ρ·A×10⁻⁶（kg/m，A 为 mm²）<br>
+      · 工字钢数据摘自 GB/T 706-2016《热轧型钢》，H 型钢数据摘自 GB/T 11263-2017，理论质量按钢密度 7.85 g/cm³；选型后直接给出强轴（X-X）与弱轴（Y-Y）全套截面特性。<br>
+      · 提示：扭转计算 Wt 精确式仅适用于圆/圆环形截面；矩形与方管的抗扭截面模量应按圣维南（Saint-Venant）近似式计算，本工具不输出其 Wt，抗扭校核请查手册专用表。<br>
+      · 槽钢、角钢等其他型钢暂未内置数据表，请用"自定义"输入国标表中的 I、c、A 值（铝型材厂商样本通常直接给出 I 与截面模量）。
+    </div>
+  </div>
+</div>
+
+<script src="gb-sections.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+
+  // ============ 国标型钢数据（共享自 gb-sections.js，避免双处维护） ============
+  const IB = window.GB_IBEAM, HB = window.GB_HBEAM;
+
+  // 填充型号下拉框
+  $("ibModel").innerHTML = Object.keys(IB).map(k => `<option value="${k}">${k} 号工字钢（h${IB[k][0]}×b${IB[k][1]}）</option>`).join("");
+  $("hbModel").innerHTML = ["HW","HM","HN"].map(p =>
+    `<optgroup label="${p === "HW" ? "HW 宽翼缘（柱）" : p === "HM" ? "HM 中翼缘（梁柱两用）" : "HN 窄翼缘（梁）"}">` +
+    Object.keys(HB).filter(k => k.startsWith(p)).map(k => `<option value="${k}">${k}</option>`).join("") + "</optgroup>").join("");
+
+  // 切换截面类型显隐
+  $("sec").onchange = () => {
+    const s = $("sec").value;
+    document.querySelectorAll("#fields > div").forEach(d =>
+      d.style.display = d.dataset.f === s ? "" : "none");
+  };
+
+  function calc() {
+    const s = $("sec").value;
+    const rho = +$("mat").value;
+    let A, I, Z, Ip, Wt, diag, tip, Iy = null, Zy = null, mStd = null;
+
+    if (s === "circle") {
+      const d = +$("cd").value;
+      if (!(d > 0)) return alert("请输入有效直径 d");
+      A = Math.PI * d ** 2 / 4;
+      I = Math.PI * d ** 4 / 64;
+      Z = Math.PI * d ** 3 / 32;
+      Ip = 2 * I; Wt = 2 * Z;
+      diag = "circle:" + d; tip = "轴、光轴、销轴常用";
+    } else if (s === "pipe") {
+      const D = +$("pD").value, t = +$("pT").value, d = D - 2 * t;
+      if (!(D > 0 && t > 0 && d > 0)) return alert("请检查外径 D 与壁厚 t（需满足 d = D−2t > 0）");
+      A = Math.PI * (D ** 2 - d ** 2) / 4;
+      I = Math.PI * (D ** 4 - d ** 4) / 64;
+      Z = Math.PI * (D ** 4 - d ** 4) / (32 * D);
+      Ip = 2 * I; Wt = 2 * Z;
+      diag = "pipe:" + D + ":" + d; tip = "传动轴、滚筒轴常用（省材料、抗弯效率高）";
+    } else if (s === "rect") {
+      const b = +$("rb").value, h = +$("rh").value;
+      if (!(b > 0 && h > 0)) return alert("请输入有效的宽 b 与高 h");
+      A = b * h;
+      I = b * h ** 3 / 12;
+      Z = b * h ** 2 / 6;
+      Ip = Wt = null;
+      diag = "rect:" + b + ":" + h; tip = "立板、加强筋常用；h 竖放抗弯更强";
+    } else if (s === "tube") {
+      const B = +$("tB").value, H = +$("tH").value, t = +$("tT").value;
+      const b = B - 2 * t, h = H - 2 * t;
+      if (!(B > 0 && H > 0 && t > 0 && b > 0 && h > 0)) return alert("请检查尺寸（需满足 2t < B、2t < H）");
+      A = B * H - b * h;
+      I = (B * H ** 3 - b * h ** 3) / 12;
+      Z = (B * H ** 3 - b * h ** 3) / (6 * H);
+      Ip = Wt = null;
+      diag = "tube:" + B + ":" + H + ":" + t;
+      tip = "机架立柱、横梁常用（如货架立柱 □160×160×6）";
+    } else if (s === "ibeam" || s === "hbeam") {
+      const d = s === "ibeam" ? IB[$("ibModel").value] : HB[$("hbModel").value];
+      const [h, b, t1, t2, Ac, kgm, Ixc, Wxc, ixc, Iyc, Wyc, iyc] = d;
+      A = Ac * 100;              // cm² → mm²
+      I = Ixc * 1e4;             // cm⁴ → mm⁴
+      Z = Wxc * 1e3;             // cm³ → mm³
+      Iy = Iyc * 1e4; Zy = Wyc * 1e3;
+      Ip = Wt = null;
+      diag = "steel:" + h + ":" + b + ":" + t1 + ":" + t2;
+      mStd = kgm;
+      tip = s === "ibeam"
+        ? "工字钢：强轴受弯梁型钢，弱轴刚度弱，注意侧向稳定"
+        : $("hbModel").value.startsWith("HW") ? "宽翼缘 H 型钢：双向承载，柱/压杆首选"
+        : $("hbModel").value.startsWith("HM") ? "中翼缘 H 型钢：框架梁柱两用"
+        : "窄翼缘 H 型钢：强轴受弯最经济，梁首选";
+    } else {
+      const Iin = +$("xI").value, c = +$("xc").value, Ain = +$("xA").value;
+      if (!(Iin > 0 && c > 0)) return alert("请输入有效的 I 与 c");
+      I = Iin; Z = Iin / c; A = Ain > 0 ? Ain : null; Ip = Wt = null;
+      diag = null; tip = "型钢查表 / 铝型材样本值";
+    }
+
+    const i = A ? Math.sqrt(I / A) : null;
+    const m = (A && rho > 0) ? rho * A * 1e-6 : null;
+
+    $("resultPanel").style.display = "";
+    $("rA").textContent = A ? fmt(A) + " mm²" : "—";
+    $("rI").textContent = fmt(I) + " mm⁴" + (mStd ? `（${fmt(I / 1e4)} cm⁴）` : "");
+    $("rZ").textContent = fmt(Z) + " mm³" + (mStd ? `（${fmt(Z / 1e3)} cm³）` : "");
+    $("ri").textContent = i ? fmt(i) + " mm" : "—";
+    $("rIp").textContent = Ip ? fmt(Ip) + " mm⁴" : "—";
+    $("rWt").textContent = Wt ? fmt(Wt) + " mm³" : "—";
+    $("rM").textContent = mStd ? mStd + " kg/m（标准值）" : (m ? fmt(m) + " kg/m" : "—");
+    $("rTip").textContent = tip;
+    $("rowYY").style.display = mStd ? "" : "none";
+    $("rIy").textContent = Iy ? fmt(Iy) + " mm⁴（" + fmt(Iy / 1e4) + " cm⁴）" : "—";
+    $("rZy").textContent = Zy ? fmt(Zy) + " mm³（" + fmt(Zy / 1e3) + " cm³）" : "—";
+    $("diagBox").innerHTML = diag ? draw(diag) : "";
+  }
+
+  function fmt(x) {
+    if (x === null || x === undefined || !isFinite(x)) return "—";
+    const a = Math.abs(x);
+    if (a >= 1e6 || (a > 0 && a < 0.01)) return x.toExponential(4);
+    return (+x.toPrecision(6)).toLocaleString("en-US", { maximumFractionDigits: 3 });
+  }
+
+  // 截面示意图（SVG，自适应缩放确保完整显示）
+  function draw(spec) {
+    const [type, ...v] = spec.split(":");
+    const W = 260, cx = W / 2, cy = 62, HALF = 44; // 绘制区上下留足边距，尺寸标签固定在底部
+    let s = `<svg class="diag" viewBox="0 0 ${W} 150" xmlns="http://www.w3.org/2000/svg">`;
+    // 中性轴虚线
+    s += `<line x1="${cx-HALF-12}" y1="${cy}" x2="${cx+HALF+12}" y2="${cy}" stroke="#b9afa4" stroke-width="1" stroke-dasharray="5,4"/>
+          <text x="${cx+HALF+14}" y="${cy+4}" fill="#a89e92" font-size="10">z</text>`;
+    if (type === "circle") {
+      s += `<circle cx="${cx}" cy="${cy}" r="${HALF}" fill="#ffe3d6" stroke="#e62e2e" stroke-width="2.5"/>
+            <text x="${cx}" y="130" fill="#8a8177" font-size="12" text-anchor="middle">d = ${v[0]} mm</text>`;
+    } else if (type === "pipe") {
+      s += `<circle cx="${cx}" cy="${cy}" r="${HALF}" fill="#ffe3d6" stroke="#e62e2e" stroke-width="2.5"/>
+            <circle cx="${cx}" cy="${cy}" r="${HALF * (+v[1] / +v[0])}" fill="#faf7f4" stroke="#e62e2e" stroke-width="2"/>
+            <text x="${cx}" y="130" fill="#8a8177" font-size="12" text-anchor="middle">D = ${v[0]} mm，d = ${v[1]} mm</text>`;
+    } else if (type === "rect") {
+      const sc = (HALF * 2) / Math.max(+v[0], +v[1]);
+      const bw = v[0] * sc, bh = v[1] * sc;
+      s += `<rect x="${cx-bw/2}" y="${cy-bh/2}" width="${bw}" height="${bh}" fill="#ffe3d6" stroke="#e62e2e" stroke-width="2.5"/>
+            <text x="${cx}" y="130" fill="#8a8177" font-size="12" text-anchor="middle">b = ${v[0]}，h = ${v[1]} mm</text>`;
+    } else if (type === "tube") {
+      const B = +v[0], H = +v[1], t = +v[2];
+      const sc = (HALF * 2) / Math.max(B, H);
+      s += `<rect x="${cx-B*sc/2}" y="${cy-H*sc/2}" width="${B*sc}" height="${H*sc}" fill="#ffe3d6" stroke="#e62e2e" stroke-width="2.5"/>
+            <rect x="${cx-(B-2*t)*sc/2}" y="${cy-(H-2*t)*sc/2}" width="${(B-2*t)*sc}" height="${(H-2*t)*sc}" fill="#faf7f4" stroke="#e62e2e" stroke-width="1.5"/>
+            <text x="${cx}" y="130" fill="#8a8177" font-size="12" text-anchor="middle">B = ${B}，H = ${H}，t = ${t} mm</text>`;
+    } else if (type === "steel") {
+      // 工字钢 / H 型钢：h×b×腹板t1×翼缘t2
+      const H = +v[0], B = +v[1], t1 = +v[2], t2 = +v[3];
+      const sc = (HALF * 2) / Math.max(H, B);
+      const x0 = cx - B * sc / 2, y0 = cy - H * sc / 2, wB = B * sc, hh = H * sc, tw = t1 * sc, tf = t2 * sc;
+      s += `<rect x="${x0}" y="${y0}" width="${wB}" height="${tf}" fill="#ffe3d6" stroke="#e62e2e" stroke-width="2"/>
+            <rect x="${x0}" y="${y0 + hh - tf}" width="${wB}" height="${tf}" fill="#ffe3d6" stroke="#e62e2e" stroke-width="2"/>
+            <rect x="${cx - tw/2}" y="${y0 + tf}" width="${tw}" height="${hh - 2*tf}" fill="#ffe3d6" stroke="#e62e2e" stroke-width="2"/>
+            <text x="${cx}" y="130" fill="#8a8177" font-size="12" text-anchor="middle">h = ${H}，b = ${B}，腹板 t₁ = ${t1}，翼缘 t₂ = ${t2} mm</text>`;
+    }
+    s += "</svg>";
+    return s;
+  }
+</script>
+</body>
+</html>
