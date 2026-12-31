@@ -12,7 +12,7 @@
 #      google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
 #
 #   4. 把本文件上传到站点根目录：
-#      https://ypage.ccwu.cc/ads.txt
+#      https://global-yellow-pages.pages.dev/ads.txt
 #
 #   ★ 必须是根目录下的 ads.txt，不能是 ads.txt.html 或放在子目录。
 #     访问不到会被直接拒审（这是 AdSense 拒审的常见红线之一）。
