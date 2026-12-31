@@ -18,5 +18,5 @@
 # ── 2026-12-31 换域名 ──────────────────────────────────────
 # 旧子域挂在免费公共域 ccwu.cc 下，父域被 Google 安全浏览标记，
 # 子站被连坐。站点整体迁移到 Cloudflare Pages 默认域，旧地址 301 过去。
-# 写法：域名级重定向，source 带完整 URL —— 只匹配旧域，不影响新域。
-https://ypage.ccwu.cc/*          https://global-yellow-pages.pages.dev/:splat  301
+# 注意：_redirects 不支持域名级重定向（官方文档标 ❌，实测被忽略）。
+旧域 301 改由 functions/_middleware.js 按 host 判断实现。
