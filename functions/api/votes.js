@@ -316,6 +316,112 @@ export async function onRequestGet(context) {
   return json(200, { ok: true, counts: counts });
 }
 
+/**
+ * 管理端一次性迁移：把 KV 里按旧站点 ID 记的票改挂到新 ID。
+ *
+ * 背景（2026-12-31）：站点 ID 从「slug-数组下标」改成「slug-url哈希」，
+ * 旧的聚合票数 votes:agg 与个人票 v:/u: 记录仍挂在旧 ID 上，需要搬一次。
+ *
+ * 鉴权：X-Gyp-Admin: <ADMIN_KEY>（与 purge 同一把钥匙）
+ * 调用：POST /api/votes?admin=remap
+ * body：{ map: {旧ID: 新ID}, slugs: {slug: 新ID}, dry: true|false }
+ *   · map 由 tools/migrate-vote-ids.py 从 data.js 生成（含全部 391 个旧 slug-下标 ID）
+ *   · slugs 只收「slug 唯一」的站点，用来接住更老的裸 slug 或已错位的老 ID（如 github-174）
+ *   · dry=true 只回报计划，不写 KV
+ */
+async function adminRemap(request, env, kv) {
+  const key = request.headers.get('X-Gyp-Admin') || '';
+  if (!env.ADMIN_KEY || key !== env.ADMIN_KEY) return json(401, { ok: false, error: 'unauthorized' });
+
+  let b;
+  try { b = await request.json(); } catch (e) { return json(400, { ok: false, error: 'bad json' }); }
+  const map = (b && b.map && typeof b.map === 'object') ? b.map : {};
+  const slugs = (b && b.slugs && typeof b.slugs === 'object') ? b.slugs : {};
+  const dry = !!(b && b.dry);
+
+  const pick = (id) => {
+    if (map[id]) return map[id];
+    const m = /^(.*)-(\d+)$/.exec(id);
+    if (m && slugs[m[1]]) return slugs[m[1]];
+    return slugs[id] || null;
+  };
+
+  /* ① 聚合票数 votes:agg：旧 ID 的计数累加到新 ID 上 */
+  const agg = await readAgg(kv);
+  const out = {};
+  const aggMoved = [];
+  for (const id of Object.keys(agg)) {
+    const c = agg[id] || {};
+    const nid = pick(id) || id;
+    if (!out[nid]) out[nid] = blankCounts();
+    out[nid].like += c.like || 0;
+    out[nid].dislike += c.dislike || 0;
+    out[nid].broken += c.broken || 0;
+    if (nid !== id) aggMoved.push(id + ' → ' + nid);
+  }
+  if (!dry) await writeAgg(kv, out);
+
+  /* ② 个人票记录 v:<hash>:<siteId>：改键名（值不变），挪完删旧键 */
+  let vScanned = 0, vMoved = 0;
+  let cursor = null;
+  do {
+    const res = await kv.list({ prefix: 'v:', cursor });
+    for (const k of res.keys) {
+      vScanned++;
+      const name = k.name;
+      const cut = name.lastIndexOf(':');
+      if (cut < 0) continue;
+      const oldId = name.slice(cut + 1);
+      const nid = pick(oldId);
+      if (!nid || nid === oldId) continue;
+      const val = await kv.get(name);
+      if (!val) continue;
+      if (!dry) {
+        await kv.put(name.slice(0, cut + 1) + nid, val);
+        await kv.delete(name);
+      }
+      vMoved++;
+    }
+    cursor = res.list_complete ? null : res.cursor;
+  } while (cursor);
+
+  /* ③ 「我投过什么」索引 u:<hash>：JSON 里的旧 ID 键名换成新 ID */
+  const uNames = [];
+  cursor = null;
+  do {
+    const res = await kv.list({ prefix: 'u:', cursor });
+    for (const k of res.keys) uNames.push(k.name);
+    cursor = res.list_complete ? null : res.cursor;
+  } while (cursor);
+  let uMoved = 0;
+  for (const name of uNames) {
+    const raw = await kv.get(name);
+    if (!raw) continue;
+    let o;
+    try { o = JSON.parse(raw); } catch (e) { continue; }
+    if (!o || typeof o !== 'object') continue;
+    const no = {};
+    let changed = false;
+    for (const sid of Object.keys(o)) {
+      const nid = pick(sid) || sid;
+      if (nid !== sid) changed = true;
+      no[nid] = o[sid];
+    }
+    if (changed) {
+      if (!dry) await kv.put(name, JSON.stringify(no));
+      uMoved++;
+    }
+  }
+
+  return json(200, {
+    ok: true,
+    dry: dry,
+    agg: { before: Object.keys(agg).length, after: Object.keys(out).length, moved: aggMoved },
+    v: { scanned: vScanned, moved: vMoved },
+    u: { scanned: uNames.length, moved: uMoved }
+  });
+}
+
 /** POST /api/votes  body: { id, action }
  *  同一指纹对同一站点：只保留一票。
  *  投不同项 = 改票（旧项 -1、新项 +1）；投相同项 = 幂等空操作。 */
@@ -323,6 +429,11 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const kv = env.VOTES;
   if (!kv) return json(503, { ok: false, error: 'VOTES not bound' });
+
+  // 管理端：一次性把旧 ID 的票迁到新 ID（见 adminRemap 注释 / tools/migrate-vote-ids.py）
+  if (new URL(request.url).searchParams.get('admin') === 'remap') {
+    return adminRemap(request, env, kv);
+  }
 
   let d;
   try { d = await request.json(); } catch (e) { return json(400, { ok: false, error: 'bad json' }); }
