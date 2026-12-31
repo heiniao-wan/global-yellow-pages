@@ -51,17 +51,31 @@
   /** 各站点累计票数：经 Vault 加密+校验存于本地，被篡改/损坏时自动作废重置
       读写统一收口到 GYPShare —— V1/V2 两个皮肤、以及多个标签页共用同一份数据，
       并且会自动把历史/变体键里的老票合并回来（同一站点各分项取最大值） */
+  /** 站点 ID 于 2026-12-31 从「slug-下标」换成「slug-url哈希」。
+      把本地按旧 ID 存的收藏 / 票数换算成新 ID，避免老名字下的数据读不出来。
+      认不出的键原样保留（无害）——只有 data.js 里能唯一对上的才改。 */
+  function migrateLegacyIds(obj) {
+    if (!obj || typeof obj !== 'object' || !window.legacySiteId) return obj;
+    var out = {}, changed = false;
+    Object.keys(obj).forEach(function (k) {
+      var nk = window.legacySiteId(k) || k;
+      if (nk !== k) changed = true;
+      out[nk] = obj[k];
+    });
+    return changed ? out : obj;
+  }
+
   function loadCounts() {
     if (window.GYPShare) {
-      try { return window.GYPShare.readCounts(); } catch (e) { /* 继续走兜底 */ }
+      try { return migrateLegacyIds(window.GYPShare.readCounts()); } catch (e) { /* 继续走兜底 */ }
     }
     try {
       var raw = localStorage.getItem(VOTE_KEY);
       if (!raw) return {};
       var data = window.Vault.open(raw);
-      if (data && typeof data === 'object') return data;
+      if (data && typeof data === 'object') return migrateLegacyIds(data);
       if (raw.charAt(0) === '{') {
-        try { return JSON.parse(raw) || {}; } catch (e) { /* 损坏，重置 */ }
+        try { return migrateLegacyIds(JSON.parse(raw) || {}); } catch (e) { /* 损坏，重置 */ }
       }
     } catch (e) { /* 隐私模式下退回内存态 */ }
     return {};
@@ -80,15 +94,15 @@
   /** 收藏夹：站点 id → true，同样加密存储 */
   function loadFavs() {
     if (window.GYPShare) {
-      try { return window.GYPShare.readFavs(); } catch (e) { /* 继续走兜底 */ }
+      try { return migrateLegacyIds(window.GYPShare.readFavs()); } catch (e) { /* 继续走兜底 */ }
     }
     try {
       var raw = localStorage.getItem(FAV_KEY);
       if (!raw) return {};
       var data = window.Vault.open(raw);
-      if (data && typeof data === 'object') return data;
+      if (data && typeof data === 'object') return migrateLegacyIds(data);
       if (raw.charAt(0) === '{') {
-        try { return JSON.parse(raw) || {}; } catch (e) { /* 损坏，重置 */ }
+        try { return migrateLegacyIds(JSON.parse(raw) || {}); } catch (e) { /* 损坏，重置 */ }
       }
     } catch (e) { /* 隐私模式 */ }
     return {};
@@ -1544,7 +1558,7 @@
                    '<label>邮箱<input type="text" name="gyp_email" tabindex="-1" autocomplete="off"></label>';
     document.body.appendChild(hp);
 
-    state.voted = window.AntiAbuse.votedMap();
+    state.voted = migrateLegacyIds(window.AntiAbuse.votedMap());
 
     // ── 跨皮肤 / 跨标签页数据同步 ──
     // V1(index.html) 与 V2(index-v2.html) 共用同一份投票与收藏数据；
@@ -1557,7 +1571,7 @@
         window.GYPShare.onChange(function (counts, favs) {
           state.counts = counts;
           state.favs = favs;
-          state.voted = window.AntiAbuse.votedMap();
+          state.voted = migrateLegacyIds(window.AntiAbuse.votedMap());
           Object.keys(state.voted).forEach(function (id) { markVotedUI(id); });
           renderGrid();
           renderStats();
