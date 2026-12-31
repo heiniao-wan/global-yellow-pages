@@ -556,13 +556,27 @@ window.SITE_DATA = [
 ];
 
 /** 为每个站点补齐派生字段：稳定唯一 ID、域名、favicon、品牌色 */
+
+/** FNV-1a 32 位 → base36。站点 ID 必须与数组顺序无关：
+ *  旧规则是「slug + 数组下标」，只要在任意位置插入/删除站点，后面所有站点的
+ *  下标就整体顺移，历史票数随之对不上 ID（2026-12-31 实测丢了 4 票 / 3 个站）。
+ *  改成对官网 URL 取哈希后，顺序怎么变 ID 都不变。 */
+function stableIdHash(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36);
+}
 const usedIds = new Set();
 window.SITE_DATA.forEach((site, i) => {
-  // slug + 序号：避免 "360搜索"/"360导航"、"Daum"/"Daum 사전" 这类名称归一化后的碰撞
+  // slug + url 哈希：避免 "360搜索"/"360导航"、"Daum"/"Daum 사전" 这类名称归一化后的碰撞
   let slug = site.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   if (!slug || !/^[a-z]/.test(slug)) slug = 's' + (slug || 'site');
-  let id = slug + '-' + i;
-  while (usedIds.has(id)) id = slug + '-' + i + '-' + (usedIds.size);
+  site.slug = slug;                       // 旧版「slug-下标」ID 反查用
+  let id = slug + '-' + stableIdHash(site.url);
+  while (usedIds.has(id)) id = slug + '-' + stableIdHash(site.url) + '-' + usedIds.size;
   usedIds.add(id);
   site.id = id;
   // 知名度基准排名：数组内顺序即调研时的知名度顺序，热度排序以此为基准
@@ -584,3 +598,21 @@ window.SITE_DATA.forEach((site, i) => {
   // 拼音索引（仅中文站名有值）
   site.py = (window.PY_NAME && window.PY_NAME[site.name]) || '';
 });
+
+/** 旧版站点 ID（「slug-数组下标」，如 github-174）→ 当前稳定 ID；认不出返回 null。
+ *  用途：站点 ID 规则变更后，把访客浏览器里按旧 ID 存的收藏 / 本地票数接回新 ID，
+ *  避免换规则后老用户的本地收藏凭空消失。新 ID 直接原样返回。 */
+window.legacySiteId = function (id) {
+  if (!id) return null;
+  const s = String(id);
+  if (usedIds.has(s)) return s;
+  const m = /^(.*)-(\d+)$/.exec(s);
+  if (m) {
+    const byIndex = window.SITE_DATA[+m[2]];
+    if (byIndex && byIndex.slug === m[1]) return byIndex.id;
+  }
+  // 只有 slug 唯一时才敢认（s360 这种两个站共用 slug 的不猜）
+  const slug = m ? m[1] : s;
+  const list = window.SITE_DATA.filter(function (x) { return x.slug === slug; });
+  return list.length === 1 ? list[0].id : null;
+};
