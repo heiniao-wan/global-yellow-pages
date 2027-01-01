@@ -9,7 +9,7 @@
  * 值格式："全拼 首字母"，让用户能用 tengxun / tx 搜到「腾讯」
  */
 /* PY-TABLE:START */
-window.PY_NAME = {"2345网址导航":"2345wangzhidaohang 2345wzdh","360导航":"360daohang 360dh","360搜索":"360sousuo 360ss","39健康网":"39jiankangwang 39jkw","BOSS直聘":"bosszhipin bosszp","Brave 浏览器":"braveliulanqi bravellq","QQ导航":"qqdaohang qqdh","じゃらん観光":"guanguang gg","ニコニコ動画":"donghua dh","丁香园":"dingxiangyuan dxy","三一重工 SANY":"sanyizhonggongsany syzgsany","三菱重工 MHI":"sanlingzhonggongmhi slzgmhi","东方财富网":"dongfangcaifuwang dfcfw","中国中车 CRRC":"zhongguozhongchecrrc zgzccrrc","中国大学MOOC":"zhongguodaxuemooc zgdxmooc","中国知网":"zhongguozhiwang zgzw","中联重科 Zoomlion":"zhonglianzhongkezoomlion zlzkzoomlion","中集集团 CIMC":"zhongjijituancimc zjjtcimc","久保田 Kubota":"jiubaotiankubota jbtkubota","京东":"jingdong jd","什么值得买":"shenmezhidemai smzdm","优酷":"youku yk","価格.com":"sigecom sgcom","凤凰网":"fenghuangwang fhw","利勃海尔 Liebherr":"libohaierliebherr lbheliebherr","前程无忧":"qianchengwuyou qcwy","剪映":"jianying jy","博世 Bosch":"boshibosch bsbosch","即梦 AI":"jimengai jmai","去哪儿":"qunaer qne","发那科 FANUC":"fanakefanuc fnkfanuc","可灵 AI":"kelingai klai","同程旅行":"tongchenglvxing tclx","同花顺":"tonghuashun ths","哔哩哔哩":"bilibili blbl","国立国会図書館":"guoliguohuitushuguan glghtsg","大众点评":"dazhongdianping dzdp","天工 AI":"tiangongai tgai","夸克":"kuake kk","学堂在线":"xuetangzaixian xtzx","安川电机 Yaskawa":"anchuandianjiyaskawa acdjyaskawa","小松 Komatsu":"xiaosongkomatsu xskomatsu","小红书":"xiaohongshu xhs","少数派":"shaoshupai ssp","山崎马扎克 Mazak":"shanqimazhakemazak sqmzkmazak","库卡 KUKA":"kukakuka kkkuka","徐工集团 XCMG":"xugongjituanxcmg xgjtxcmg","得到":"dedao dd","微博":"weibo wb","快手":"kuaishou ks","扣子 Coze":"kouzicoze kzcoze","抖音":"douyin dy","拉勾招聘":"lagouzhaopin lgzp","振华重工 ZPMC":"zhenhuazhonggongzpmc zhzgzpmc","掘金":"juejin jj","搜狐":"souhu sh","搜狗搜索":"sougousousuo sgss","搜狗网址导航":"sougouwangzhidaohang sgwzdh","携程":"xiecheng xc","斗山 Doosan":"doushandoosan dsdoosan","斯凯孚 SKF":"sikaifuskf skfskf","新东方":"xindongfang xdf","新华网":"xinhuawang xhw","新浪网":"xinlangwang xlw","新浪财经":"xinlangcaijing xlcj","日本経済新聞":"ribenjingjixinwen rbjjxw","日立建机 Hitachi CM":"rilijianjihitachicm rljjhitachicm","日経Health":"rijinghealth rjhealth","智联招聘":"zhilianzhaopin zlzp","智谱清言":"zhipuqingyan zpqy","有道词典":"youdaocidian ydcd","朝日新聞":"zhaorixinwen zrxw","柳工 LiuGong":"liugongliugong lgliugong","楽天トラベル":"letian lt","楽天市場":"letianshichang ltsc","毎日新聞":"meirixinwen mrxw","毒霸":"duba db","沃尔沃建筑设备 Volvo CE":"woerwojianzhushebeivolvoce wewjzsbvolvoce","洋马 Yanmar":"yangmayanmar ymyanmar","海螺 AI":"hailuoai hlai","淘宝":"taobao tb","潍柴动力 Weichai":"weichaidongliweichai wcdlweichai","澎湃新闻":"pengpaixinwen ppxw","爱奇艺":"aiqiyi aqy","猎聘":"liepin lp","现代建设装备 Hyundai CE":"xiandaijianshezhuangbeihyundaice xdjszbhyundaice","百度":"baidu bd","百度地图":"baiduditu bddt","百度文心":"baiduwenxin bdwx","百度百科":"baidubaike bdbk","百度贴吧":"baidutieba bdtb","知乎":"zhihu zh","秘塔 AI 搜索":"mitaaisousuo mtaiss","稿定设计":"gaodingsheji gdsj","穷游网":"qiongyouwang qyw","站酷":"zhanku zk","约翰迪尔 John Deere":"yuehandierjohndeere yhdejohndeere","纳米 AI 搜索":"namiaisousuo nmaiss","网易":"wangyi wy","网易公开课":"wangyigongkaike wygkk","美团":"meituan mt","联合早报":"lianhezaobao lhzb","腾讯云":"tengxunyun txy","腾讯元宝":"tengxunyuanbao txyb","腾讯地图":"tengxunditu txdt","腾讯网":"tengxunwang txw","腾讯视频":"tengxunshipin txsp","舍弗勒 Schaeffler":"shefuleischaeffler sflschaeffler","花瓣网":"huabanwang hbw","西门子 Siemens":"ximenzisiemens xmzsiemens","読売新聞":"dumaixinwen dmxw","讯飞星火":"xunfeixinghuo xfxh","豆包":"doubao db","豆瓣":"douban db","财新网":"caixinwang cxw","通义千问":"tongyiqianwen tyqw","通快 TRUMPF":"tongkuaitrumpf tktrumpf","金山词霸":"jinshanciba jscb","阿特拉斯·科普柯 Atlas Copco":"atelasikepukeatlascopco atlskpkatlascopco","阿里云":"aliyun aly","雪球":"xueqiu xq","食べログ":"shi s","香港01":"xianggang01 xg01","马蜂窝":"mafengwo mfw","高德地图":"gaodeditu gddt"};
+window.PY_NAME = {"2345网址导航":"2345wangzhidaohang 2345wzdh","360导航":"360daohang 360dh","360搜索":"360sousuo 360ss","39健康网":"39jiankangwang 39jkw","BOSS直聘":"bosszhipin bosszp","Brave 浏览器":"braveliulanqi bravellq","QQ导航":"qqdaohang qqdh","QQ音乐":"qqyinyue qqyy","じゃらん観光":"guanguang gg","ニコニコ動画":"donghua dh","丁香园":"dingxiangyuan dxy","三一重工 SANY":"sanyizhonggongsany syzgsany","三菱重工 MHI":"sanlingzhonggongmhi slzgmhi","东方财富网":"dongfangcaifuwang dfcfw","中国中车 CRRC":"zhongguozhongchecrrc zgzccrrc","中国大学MOOC":"zhongguodaxuemooc zgdxmooc","中国知网":"zhongguozhiwang zgzw","中联重科 Zoomlion":"zhonglianzhongkezoomlion zlzkzoomlion","中集集团 CIMC":"zhongjijituancimc zjjtcimc","久保田 Kubota":"jiubaotiankubota jbtkubota","京东":"jingdong jd","什么值得买":"shenmezhidemai smzdm","优酷":"youku yk","価格.com":"sigecom sgcom","凤凰网":"fenghuangwang fhw","利勃海尔 Liebherr":"libohaierliebherr lbheliebherr","前程无忧":"qianchengwuyou qcwy","剪映":"jianying jy","博世 Bosch":"boshibosch bsbosch","即梦 AI":"jimengai jmai","去哪儿":"qunaer qne","发那科 FANUC":"fanakefanuc fnkfanuc","可灵 AI":"kelingai klai","同程旅行":"tongchenglvxing tclx","同花顺":"tonghuashun ths","哔哩哔哩":"bilibili blbl","国立国会図書館":"guoliguohuitushuguan glghtsg","大众点评":"dazhongdianping dzdp","天工 AI":"tiangongai tgai","夸克":"kuake kk","学堂在线":"xuetangzaixian xtzx","安川电机 Yaskawa":"anchuandianjiyaskawa acdjyaskawa","小松 Komatsu":"xiaosongkomatsu xskomatsu","小红书":"xiaohongshu xhs","少数派":"shaoshupai ssp","山崎马扎克 Mazak":"shanqimazhakemazak sqmzkmazak","库卡 KUKA":"kukakuka kkkuka","徐工集团 XCMG":"xugongjituanxcmg xgjtxcmg","得到":"dedao dd","微医":"weiyi wy","微博":"weibo wb","快手":"kuaishou ks","懂球帝":"dongqiudi dqd","懂车帝":"dongchedi dcd","扣子 Coze":"kouzicoze kzcoze","抖音":"douyin dy","拉勾招聘":"lagouzhaopin lgzp","振华重工 ZPMC":"zhenhuazhonggongzpmc zhzgzpmc","掘金":"juejin jj","搜狐":"souhu sh","搜狗搜索":"sougousousuo sgss","搜狗网址导航":"sougouwangzhidaohang sgwzdh","携程":"xiecheng xc","斗山 Doosan":"doushandoosan dsdoosan","斯凯孚 SKF":"sikaifuskf skfskf","新东方":"xindongfang xdf","新华网":"xinhuawang xhw","新浪网":"xinlangwang xlw","新浪财经":"xinlangcaijing xlcj","日本経済新聞":"ribenjingjixinwen rbjjxw","日立建机 Hitachi CM":"rilijianjihitachicm rljjhitachicm","日経Health":"rijinghealth rjhealth","易车":"yiche yc","春雨医生":"chunyuyisheng cyys","智联招聘":"zhilianzhaopin zlzp","智谱清言":"zhipuqingyan zpqy","有道词典":"youdaocidian ydcd","朝日新聞":"zhaorixinwen zrxw","柳工 LiuGong":"liugongliugong lgliugong","楽天トラベル":"letian lt","楽天市場":"letianshichang ltsc","毎日新聞":"meirixinwen mrxw","毒霸":"duba db","汽车之家":"qichezhijia qczj","沃尔沃建筑设备 Volvo CE":"woerwojianzhushebeivolvoce wewjzsbvolvoce","洋马 Yanmar":"yangmayanmar ymyanmar","海螺 AI":"hailuoai hlai","淘宝":"taobao tb","游民星空":"youminxingkong ymxk","潍柴动力 Weichai":"weichaidongliweichai wcdlweichai","澎湃新闻":"pengpaixinwen ppxw","爱奇艺":"aiqiyi aqy","猎聘":"liepin lp","现代建设装备 Hyundai CE":"xiandaijianshezhuangbeihyundaice xdjszbhyundaice","百度":"baidu bd","百度地图":"baiduditu bddt","百度文心":"baiduwenxin bdwx","百度百科":"baidubaike bdbk","百度贴吧":"baidutieba bdtb","知乎":"zhihu zh","秘塔 AI 搜索":"mitaaisousuo mtaiss","稿定设计":"gaodingsheji gdsj","穷游网":"qiongyouwang qyw","站酷":"zhanku zk","约翰迪尔 John Deere":"yuehandierjohndeere yhdejohndeere","纳米 AI 搜索":"namiaisousuo nmaiss","网易":"wangyi wy","网易云音乐":"wangyiyunyinyue wyyyy","网易公开课":"wangyigongkaike wygkk","美团":"meituan mt","联合早报":"lianhezaobao lhzb","腾讯云":"tengxunyun txy","腾讯元宝":"tengxunyuanbao txyb","腾讯地图":"tengxunditu txdt","腾讯网":"tengxunwang txw","腾讯视频":"tengxunshipin txsp","舍弗勒 Schaeffler":"shefuleischaeffler sflschaeffler","花瓣网":"huabanwang hbw","虎扑":"hupu hp","西门子 Siemens":"ximenzisiemens xmzsiemens","読売新聞":"dumaixinwen dmxw","讯飞星火":"xunfeixinghuo xfxh","豆包":"doubao db","豆瓣":"douban db","贝壳找房":"beikezhaofang bkzf","财新网":"caixinwang cxw","通义千问":"tongyiqianwen tyqw","通快 TRUMPF":"tongkuaitrumpf tktrumpf","酷狗音乐":"kugouyinyue kgyy","金山词霸":"jinshanciba jscb","阿特拉斯·科普柯 Atlas Copco":"atelasikepukeatlascopco atlskpkatlascopco","阿里云":"aliyun aly","雪球":"xueqiu xq","食べログ":"shi s","香港01":"xianggang01 xg01","马蜂窝":"mafengwo mfw","高德地图":"gaodeditu gddt"};
 /* PY-TABLE:END */
 
 window.SITE_CATEGORIES = [
@@ -17,18 +17,24 @@ window.SITE_CATEGORIES = [
   { key: 'portal',      zh: '门户与导航',    en: 'Portals & Directories',   ja: 'ポータル・ナビ',     ko: '포털·내비게이션',  icon: '🧭', desc: '综合门户首页与网址导航类站点' },
   { key: 'social',      zh: '社区与社交',    en: 'Social & Communities',    ja: 'コミュニティ・SNS',  ko: '커뮤니티·소셜',    icon: '💬', desc: '社交网络、兴趣社区与即时通讯工具' },
   { key: 'news',        zh: '新闻与媒体',    en: 'News & Media',            ja: 'ニュース・メディア', ko: '뉴스·미디어',      icon: '📰', desc: '通讯社、主流报纸与新闻资讯站点' },
+  { key: 'sports',      zh: '体育与赛事',    en: 'Sports',                  ja: 'スポーツ',           ko: '스포츠',           icon: '⚽', desc: '体育新闻、赛事直播与运动社区' },
   { key: 'media',       zh: '视频与流媒体',  en: 'Video & Streaming',       ja: '動画・配信',         ko: '동영상·스트리밍',  icon: '🎬', desc: '视频平台、在线影视与直播服务' },
+  { key: 'games',       zh: '游戏与电竞',    en: 'Games & Esports',         ja: 'ゲーム・eスポーツ',  ko: '게임·e스포츠',     icon: '🎮', desc: '游戏平台、发行商与电竞社区' },
+  { key: 'music',       zh: '音乐与音频',    en: 'Music & Audio',           ja: '音楽・オーディオ',   ko: '음악·오디오',      icon: '🎧', desc: '流媒体音乐、电台与音频社区' },
   { key: 'ai',          zh: 'AI 与大模型',   en: 'AI & LLMs',               ja: 'AI・大規模モデル',   ko: 'AI·거대 모델',     icon: '🤖', desc: '大模型对话、AI 产品与模型开源平台' },
   { key: 'reference',   zh: '百科与词条',    en: 'Encyclopedias',           ja: '百科・辞典',         ko: '백과·사전',        icon: '📚', desc: '百科全书、词典与学术文献检索平台' },
   { key: 'devtools',    zh: '开发者与技术',  en: 'Developer & Tech',        ja: '開発者・技術',       ko: '개발자·기술',      icon: '💻', desc: '代码托管、技术问答、云服务与主机' },
   { key: 'shopping',    zh: '电商与购物',    en: 'E-commerce',              ja: 'EC・ショッピング',   ko: '쇼핑',             icon: '🛒', desc: '综合电商、二手交易与垂直零售平台' },
   { key: 'local-life',  zh: '本地生活与黄页', en: 'Local Life & Yellow Pages', ja: '生活情報・イエローページ', ko: '생활정보·옐로페이지', icon: '📍', desc: '商户信息、点评评价与地图导航服务' },
+  { key: 'realestate',  zh: '房产与家居',    en: 'Real Estate & Home',      ja: '不動産・住まい',     ko: '부동산·주거',      icon: '🏠', desc: '买房租房平台与房产信息服务' },
   { key: 'jobs',        zh: '招聘与求职',    en: 'Jobs & Recruitment',      ja: '求人・転職',         ko: '채용·구직',        icon: '💼', desc: '综合招聘平台与政府人才服务机构' },
   { key: 'finance',     zh: '金融与证券',    en: 'Finance & Securities',    ja: '金融・証券',         ko: '금융·증권',        icon: '📈', desc: '财经门户、行情数据与证券交易平台' },
   { key: 'travel',      zh: '旅游与出行',    en: 'Travel & Transport',      ja: '旅行・交通',         ko: '여행·교통',        icon: '✈️', desc: '在线旅游代理、酒店预订与目的地资讯' },
+  { key: 'auto',        zh: '汽车',          en: 'Automotive',              ja: '自動車',             ko: '자동차',           icon: '🚗', desc: '汽车资讯、报价行情与用车服务' },
   { key: 'tools',       zh: '设计与效率工具', en: 'Design & Productivity',   ja: 'デザイン・効率ツール', ko: '디자인·생산성 도구', icon: '🎨', desc: '在线设计协作、素材图库与团队效率工具' },
   { key: 'education',   zh: '教育与学习',    en: 'Education & Learning',    ja: '教育・学習',         ko: '교육·학습',        icon: '🎓', desc: '在线课程、学习社区与语言学习平台' },
-  { key: 'lifestyle',   zh: '健康与生活方式', en: 'Health & Lifestyle',      ja: '健康・ライフスタイル', ko: '건강·라이프스타일', icon: '🌿', desc: '医疗健康、运动健身与品质生活内容' },
+  { key: 'health',      zh: '健康与医疗',    en: 'Health & Medical',        ja: '健康・医療',         ko: '건강·의료',        icon: '🩺', desc: '医学常识、医院预约与健康资讯' },
+  { key: 'lifestyle',   zh: '生活方式',      en: 'Lifestyle',               ja: 'ライフスタイル',     ko: '라이프스타일',    icon: '🌿', desc: '生活媒体、效率工具与天气资讯' },
   { key: 'machinery',   zh: '机械制造',      en: 'Machinery & Industrial',  ja: '機械製造',           ko: '기계 제조',        icon: '⚙️', desc: '全球工程机械、机床机器人与重工装备强企官网' }
 ];
 
@@ -157,9 +163,9 @@ window.SITE_DATA = [
   { name: 'Nate', url: 'https://www.nate.com', category: 'portal', desc: 'SK 旗下的韩国老牌门户，早期以社区论坛与邮箱服务见长。', region: '韩国', lang: '韩文' },
   { name: 'Zum', url: 'https://zum.com', category: 'portal', desc: '韩国轻量级门户，首页聚合新闻热点并内置独立韩文搜索。', region: '韩国', lang: '韩文' },
   { name: 'Tistory', url: 'https://www.tistory.com', category: 'portal', desc: '韩国最主流的免费博客平台，由 Kakao 运营并面向创作者。', region: '韩国', lang: '韩文' },
-  { name: 'Cốc Cốc', url: 'https://coccoc.com', category: 'portal', desc: '越南本土浏览器与搜索门户，本地市场份额高，集成新闻聚合。', region: '东南亚', lang: '多语言' },
-  { name: 'detikcom', url: 'https://www.detik.com', category: 'portal', desc: '印尼影响力最大的媒体集团门户，新闻与资讯覆盖全国各岛。', region: '东南亚', lang: '多语言' },
-  { name: 'The Straits Times', url: 'https://www.straitstimes.com', category: 'portal', desc: '新加坡主流英文报纸官方网站，报道东南亚时政、商业与社会新闻。', region: '东南亚', lang: '英文' },
+  { name: 'Cốc Cốc', url: 'https://coccoc.com', category: 'search', desc: '越南本土浏览器与搜索门户，本地市场份额高，集成新闻聚合。', region: '东南亚', lang: '多语言' },
+  { name: 'detikcom', url: 'https://www.detik.com', category: 'news', desc: '印尼影响力最大的媒体集团门户，新闻与资讯覆盖全国各岛。', region: '东南亚', lang: '多语言' },
+  { name: 'The Straits Times', url: 'https://www.straitstimes.com', category: 'news', desc: '新加坡主流英文报纸官方网站，报道东南亚时政、商业与社会新闻。', region: '东南亚', lang: '英文' },
 
   // ── 社区与社交 ──
   { name: 'Facebook', url: 'https://www.facebook.com', category: 'social', desc: '全球用户规模最大的社交网络，承载好友动态、群组与商务广告。', region: '全球', lang: '多语言' },
@@ -192,7 +198,7 @@ window.SITE_DATA = [
   { name: 'CNN', url: 'https://www.cnn.com', category: 'news', desc: '美国有线电视新闻网，擅长突发热点与现场连线式深度报道。', region: '欧美', lang: '英文' },
   { name: 'The Guardian', url: 'https://www.theguardian.com', category: 'news', desc: '英国主流数字报纸，评论版与调查报道影响力尤其突出。', region: '欧美', lang: '英文' },
   { name: 'AP News', url: 'https://apnews.com', category: 'news', desc: '美联社新闻门户，为全球媒体提供权威突发新闻稿件来源。', region: '欧美', lang: '英文' },
-  { name: 'Al Jazeera', url: 'https://www.aljazeera.com', category: 'news', desc: '卡塔尔半岛电视台官网，覆盖中东、非洲与国际政治深度报道。', region: '其他', lang: '英文' },
+  { name: 'Al Jazeera', url: 'https://www.aljazeera.com', category: 'news', desc: '卡塔尔半岛电视台官网，覆盖中东、非洲与国际政治深度报道。', region: '中东', lang: '英文' },
   { name: '新华网', url: 'https://www.news.cn', category: 'news', desc: '中国国家级通讯社门户，发布时政要闻与对外宣传内容。', region: '中国', lang: '中文' },
   { name: '澎湃新闻', url: 'https://www.thepaper.cn', category: 'news', desc: '上海报业旗下新闻客户端，调查报道与深度评论影响力突出。', region: '中国', lang: '中文' },
   { name: '财新网', url: 'https://www.caixin.com', category: 'news', desc: '专注财经的独立媒体，深度调查与公司报道专业度较高。', region: '中国', lang: '中文' },
@@ -208,8 +214,8 @@ window.SITE_DATA = [
   { name: '동아일보', url: 'https://www.donga.com', category: 'news', desc: '韩国主流保守阵营日报，擅长时政分析与深度专题报道。', region: '韩国', lang: '韩文' },
   { name: '조선일보', url: 'https://www.chosun.com', category: 'news', desc: '韩国发行量最大的日报之一，财经与体育内容覆盖面广。', region: '韩国', lang: '韩文' },
 
-  { name: 'The New York Times', url: 'https://www.nytimes.com', category: 'news', desc: '美国老牌严肃媒体，以国际新闻、调查报道与专栏评论著称。', region: '美国', lang: '英文' },
-  { name: 'ESPN', url: 'https://www.espn.com', category: 'news', desc: '美国体育媒体巨头，提供赛事直播入口、实时比分、战报与深度评论。', region: '美国', lang: '英文' },
+  { name: 'The New York Times', url: 'https://www.nytimes.com', category: 'news', desc: '美国老牌严肃媒体，以国际新闻、调查报道与专栏评论著称。', region: '欧美', lang: '英文' },
+  { name: 'ESPN', url: 'https://www.espn.com', category: 'sports', desc: '美国体育媒体巨头，提供赛事直播入口、实时比分、战报与深度评论。', region: '欧美', lang: '英文' },
 
   // ── 视频与流媒体 ──
   { name: 'YouTube', url: 'https://www.youtube.com', category: 'media', desc: '全球最大视频平台，兼具长视频创作者生态与短视频信息流。', region: '全球', lang: '多语言' },
@@ -315,7 +321,7 @@ window.SITE_DATA = [
   { name: '中国知网', url: 'https://www.cnki.net', category: 'reference', desc: '中国最大的学术期刊与学位论文数据库，高校科研检索首选。', region: '中国', lang: '中文' },
   { name: 'Google Scholar', url: 'https://scholar.google.com', category: 'reference', desc: '谷歌学术搜索平台，免费检索全球范围内的学术论文文献。', region: '全球', lang: '多语言' },
 
-  { name: 'IMDb', url: 'https://www.imdb.com', category: 'reference', desc: '亚马逊旗下影视数据库，收录影片资料、演职员表、评分与观众评论。', region: '美国', lang: '英文' },
+  { name: 'IMDb', url: 'https://www.imdb.com', category: 'reference', desc: '亚马逊旗下影视数据库，收录影片资料、演职员表、评分与观众评论。', region: '欧美', lang: '英文' },
   { name: 'Fandom', url: 'https://www.fandom.com', category: 'reference', desc: '全球最大的粉丝维基托管平台，影视、游戏与动漫的设定资料集中地。', region: '欧美', lang: '英文' },
 
   // ── 开发者与技术 ──
@@ -340,7 +346,7 @@ window.SITE_DATA = [
   { name: 'Zenn', url: 'https://zenn.dev', category: 'devtools', desc: '日本工程师技术写作平台，支持 Markdown 与互动评论。', region: '日本', lang: '日文' },
   { name: 'velog', url: 'https://velog.io', category: 'devtools', desc: '韩国开发者写作与知识分享社区，界面简洁使用门槛低。', region: '韩国', lang: '韩文' },
 
-  { name: 'Microsoft', url: 'https://www.microsoft.com', category: 'devtools', desc: '微软官方站点，Windows、Office、Azure 与开发者工具的统一入口。', region: '美国', lang: '英文' },
+  { name: 'Microsoft', url: 'https://www.microsoft.com', category: 'devtools', desc: '微软官方站点，Windows、Office、Azure 与开发者工具的统一入口。', region: '欧美', lang: '英文' },
 
   // ── 电商与购物 ──
   { name: 'Amazon', url: 'https://www.amazon.com', category: 'shopping', desc: '全球最大综合电商平台，Prime 会员与第三方卖家生态完善。', region: '全球', lang: '多语言' },
@@ -368,7 +374,7 @@ window.SITE_DATA = [
   { name: 'Blibli', url: 'https://www.blibli.com', category: 'shopping', desc: '印尼中高端定位电商平台，强调品牌正品与品质购物体验。', region: '东南亚', lang: '多语言' },
   { name: 'Carousell', url: 'https://www.carousell.com', category: 'shopping', desc: '起于新加坡的 C2C 二手闲置平台，覆盖东南亚与台湾等市场。', region: '东南亚', lang: '英文' },
 
-  { name: 'Apple', url: 'https://www.apple.com', category: 'shopping', desc: '苹果官方站点，产品线介绍、技术支持与在线商店入口。', region: '美国', lang: '英文' },
+  { name: 'Apple', url: 'https://www.apple.com', category: 'shopping', desc: '苹果官方站点，产品线介绍、技术支持与在线商店入口。', region: '欧美', lang: '英文' },
   { name: 'Samsung', url: 'https://www.samsung.com', category: 'shopping', desc: '三星电子官网，手机、家电、显示与半导体的产品信息和官方商城。', region: '韩国', lang: '英文' },
 
   // ── 本地生活与黄页 ──
@@ -385,16 +391,16 @@ window.SITE_DATA = [
   { name: '食べログ', url: 'https://tabelog.com', category: 'local-life', desc: '日本最大餐厅点评与检索网站，靠用户评价形成高可信排名。', region: '日本', lang: '日文' },
   { name: 'ぐるなび', url: 'https://www.gnavi.co.jp', category: 'local-life', desc: '日本美食餐馆信息检索平台，店铺资料详尽并提供订位服务。', region: '日本', lang: '多语言' },
   { name: 'ホットペッパーグルメ', url: 'https://www.hotpepper.jp', category: 'local-life', desc: 'Recruit 旗下日本餐厅点评与优惠券平台，折扣券使用便捷。', region: '日本', lang: '日文' },
-  { name: 'SUUMO', url: 'https://suumo.jp', category: 'local-life', desc: 'Recruit 集团旗下日本最大房产信息平台，租房买房房源齐全。', region: '日本', lang: '日文' },
-  { name: "LIFULL HOME'S", url: 'https://www.homes.co.jp', category: 'local-life', desc: '日本知名房产中介信息平台，房源细节与周边数据十分详尽。', region: '日本', lang: '日文' },
-  { name: 'at home', url: 'https://www.athome.co.jp', category: 'local-life', desc: '日本老牌房产平台，地方城市与独家中介房源占比更高。', region: '日本', lang: '日文' },
+  { name: 'SUUMO', url: 'https://suumo.jp', category: 'realestate', desc: 'Recruit 集团旗下日本最大房产信息平台，租房买房房源齐全。', region: '日本', lang: '日文' },
+  { name: "LIFULL HOME'S", url: 'https://www.homes.co.jp', category: 'realestate', desc: '日本知名房产中介信息平台，房源细节与周边数据十分详尽。', region: '日本', lang: '日文' },
+  { name: 'at home', url: 'https://www.athome.co.jp', category: 'realestate', desc: '日本老牌房产平台，地方城市与独家中介房源占比更高。', region: '日本', lang: '日文' },
   { name: '식신', url: 'https://www.siksinhot.com', category: 'local-life', desc: '韩国美食点评与餐厅预约平台，提供优惠券等本地化权益。', region: '韩国', lang: '韩文' },
   { name: '다이닝코드', url: 'https://www.diningcode.com', category: 'local-life', desc: '韩国餐厅推荐平台，通过大数据过滤广告评价并客观排序。', region: '韩国', lang: '韩文' },
   { name: '망고플레이트', url: 'https://www.mangoplate.com', category: 'local-life', desc: '韩国本土美食社区，用户评价与照片质量高且本地化明显。', region: '韩国', lang: '韩文' },
-  { name: '직방', url: 'https://www.zigbang.com', category: 'local-life', desc: '韩国领先房产中介平台，租房房源覆盖广并配套找房工具。', region: '韩国', lang: '韩文' },
-  { name: '다방', url: 'https://www.dabangapp.com', category: 'local-life', desc: '韩国互联网房产中介，支持在线签约与多种租房保障方案。', region: '韩国', lang: '韩文' },
-  { name: 'iProperty', url: 'https://www.iproperty.com', category: 'local-life', desc: '东南亚主流房产门户，覆盖马来西亚、泰国等市场的租房买房。', region: '东南亚', lang: '英文' },
-  { name: 'Zomato', url: 'https://www.zomato.com', category: 'local-life', desc: '源自印度的餐厅发现与点评平台，已拓展至全球多个城市。', region: '其他', lang: '英文' },
+  { name: '직방', url: 'https://www.zigbang.com', category: 'realestate', desc: '韩国领先房产中介平台，租房房源覆盖广并配套找房工具。', region: '韩国', lang: '韩文' },
+  { name: '다방', url: 'https://www.dabangapp.com', category: 'realestate', desc: '韩国互联网房产中介，支持在线签约与多种租房保障方案。', region: '韩国', lang: '韩文' },
+  { name: 'iProperty', url: 'https://www.iproperty.com', category: 'realestate', desc: '东南亚主流房产门户，覆盖马来西亚、泰国等市场的租房买房。', region: '东南亚', lang: '英文' },
+  { name: 'Zomato', url: 'https://www.zomato.com', category: 'local-life', desc: '源自印度的餐厅发现与点评平台，已拓展至全球多个城市。', region: '印度', lang: '英文' },
 
   // ── 招聘与求职 ──
   { name: 'LinkedIn', url: 'https://www.linkedin.com', category: 'jobs', desc: '全球最大职业社交平台，兼具人脉经营与招聘求职双重功能。', region: '全球', lang: '多语言' },
@@ -502,23 +508,23 @@ window.SITE_DATA = [
   { name: 'manabi', url: 'https://manabi.jp', category: 'education', desc: '日本语言学习与商务英语在线课程平台，按水平分级授课。', region: '日本', lang: '日文' },
 
   // ── 健康与生活方式 ──
-  { name: 'Healthline', url: 'https://www.healthline.com', category: 'lifestyle', desc: '美国健康资讯平台，医学科普内容与医疗资源索引权威可信。', region: '欧美', lang: '英文' },
-  { name: 'Mayo Clinic', url: 'https://www.mayoclinic.org', category: 'lifestyle', desc: '美国顶级医疗机构官网，提供疾病科普与临床研究资料。', region: '欧美', lang: '英文' },
-  { name: 'WebMD', url: 'https://www.webmd.com', category: 'lifestyle', desc: '美国医疗健康资讯平台，疾病百科与在线问诊服务较完善。', region: '欧美', lang: '英文' },
-  { name: '丁香园', url: 'https://www.dxy.cn', category: 'lifestyle', desc: '中文医疗专业社区，医生讨论与临床知识检索门槛较高。', region: '中国', lang: '中文' },
-  { name: '39健康网', url: 'https://www.39.net', category: 'lifestyle', desc: '中文综合健康资讯平台，疾病库与用药指南覆盖全面。', region: '中国', lang: '中文' },
+  { name: 'Healthline', url: 'https://www.healthline.com', category: 'health', desc: '美国健康资讯平台，医学科普内容与医疗资源索引权威可信。', region: '欧美', lang: '英文' },
+  { name: 'Mayo Clinic', url: 'https://www.mayoclinic.org', category: 'health', desc: '美国顶级医疗机构官网，提供疾病科普与临床研究资料。', region: '欧美', lang: '英文' },
+  { name: 'WebMD', url: 'https://www.webmd.com', category: 'health', desc: '美国医疗健康资讯平台，疾病百科与在线问诊服务较完善。', region: '欧美', lang: '英文' },
+  { name: '丁香园', url: 'https://www.dxy.cn', category: 'health', desc: '中文医疗专业社区，医生讨论与临床知识检索门槛较高。', region: '中国', lang: '中文' },
+  { name: '39健康网', url: 'https://www.39.net', category: 'health', desc: '中文综合健康资讯平台，疾病库与用药指南覆盖全面。', region: '中国', lang: '中文' },
   { name: 'Keep', url: 'https://www.gotokeep.com', category: 'lifestyle', desc: '中国运动健身与课程学习应用，训练计划与内容社区兼具。', region: '中国', lang: '中文' },
-  { name: '日経Health', url: 'https://www.nikkeihp.co.jp', category: 'lifestyle', desc: '日经旗下健康媒体，医学知识与营养运动管理信息垂直。', region: '日本', lang: '日文' },
+  { name: '日経Health', url: 'https://www.nikkeihp.co.jp', category: 'health', desc: '日经旗下健康媒体，医学知识与营养运动管理信息垂直。', region: '日本', lang: '日文' },
   { name: 'Lifehacker', url: 'https://lifehacker.com', category: 'lifestyle', desc: '生活技巧媒体网站，效率提升与消费决策类文章产出稳定。', region: '欧美', lang: '英文' },
   { name: '少数派', url: 'https://sspai.com', category: 'lifestyle', desc: '中文数字生活方式媒体，效率工具与方法论内容见长。', region: '中国', lang: '中文' },
-  { name: '什么值得买', url: 'https://www.smzdm.com', category: 'lifestyle', desc: '中文优惠导购社区，海量优惠信息与真实用户晒单集中。', region: '中国', lang: '中文' },
-  { name: '価格.com', url: 'https://kakaku.com', category: 'lifestyle', desc: '日本大型商品比价网站，数码家电价格数据被广泛参考。', region: '日本', lang: '日文' },
-  { name: 'Vice', url: 'https://www.vice.com', category: 'lifestyle', desc: '青年文化类媒体，关注亚文化、边缘议题与生活方式报道。', region: '欧美', lang: '英文' },
-  { name: 'BuzzFeed', url: 'https://www.buzzfeed.com', category: 'lifestyle', desc: '以轻量化网络内容起家的媒体，趣味清单与生活资讯传播广。', region: '欧美', lang: '英文' },
+  { name: '什么值得买', url: 'https://www.smzdm.com', category: 'shopping', desc: '中文优惠导购社区，海量优惠信息与真实用户晒单集中。', region: '中国', lang: '中文' },
+  { name: '価格.com', url: 'https://kakaku.com', category: 'shopping', desc: '日本大型商品比价网站，数码家电价格数据被广泛参考。', region: '日本', lang: '日文' },
+  { name: 'Vice', url: 'https://www.vice.com', category: 'media', desc: '青年文化类媒体，关注亚文化、边缘议题与生活方式报道。', region: '欧美', lang: '英文' },
+  { name: 'BuzzFeed', url: 'https://www.buzzfeed.com', category: 'media', desc: '以轻量化网络内容起家的媒体，趣味清单与生活资讯传播广。', region: '欧美', lang: '英文' },
   { name: 'Vogue', url: 'https://www.vogue.com', category: 'lifestyle', desc: '全球最具影响力的时尚杂志官网，秀场与美妆潮流前沿。', region: '欧美', lang: '英文' },
-  { name: '香港01', url: 'https://www.hk01.com', category: 'lifestyle', desc: '中国香港数字媒体平台，新闻生活与财经深度内容更新迅速。', region: '中国', lang: '中文' },
+  { name: '香港01', url: 'https://www.hk01.com', category: 'news', desc: '中国香港数字媒体平台，新闻生活与财经深度内容更新迅速。', region: '中国', lang: '中文' },
 
-  { name: 'Weather.com', url: 'https://weather.com', category: 'lifestyle', desc: 'The Weather Channel 官方站点，提供全球逐小时预报、雷达图与灾害预警。', region: '美国', lang: '英文' },
+  { name: 'Weather.com', url: 'https://weather.com', category: 'lifestyle', desc: 'The Weather Channel 官方站点，提供全球逐小时预报、雷达图与灾害预警。', region: '欧美', lang: '英文' },
 
   // ── 机械制造 ──
   { name: 'Caterpillar', url: 'https://www.cat.com', category: 'machinery', desc: '全球工程机械与矿山设备龙头，挖掘机装载机与柴油动力全系列覆盖。', region: '欧美', lang: '英文' },
@@ -552,7 +558,64 @@ window.SITE_DATA = [
   { name: '洋马 Yanmar', url: 'https://www.yanmar.com', category: 'machinery', desc: '日本发动机与农机企业，小型柴油机与建机设备紧凑可靠著称。', region: '日本', lang: '英文' },
   { name: '斯凯孚 SKF', url: 'https://www.skf.com', category: 'machinery', desc: '全球最大轴承制造商，密封润滑系统与状态监测技术领导者。', region: '欧美', lang: '多语言' },
   { name: '舍弗勒 Schaeffler', url: 'https://www.schaeffler.com', category: 'machinery', desc: '德国轴承巨头，INA、FAG 与 LuK 品牌覆盖工业与汽车领域。', region: '欧美', lang: '多语言' },
-  { name: '阿特拉斯·科普柯 Atlas Copco', url: 'https://www.atlascopco.com', category: 'machinery', desc: '瑞典工业集团，空压机与矿山凿岩设备市场份额全球第一。', region: '欧美', lang: '多语言' }
+  { name: '阿特拉斯·科普柯 Atlas Copco', url: 'https://www.atlascopco.com', category: 'machinery', desc: '瑞典工业集团，空压机与矿山凿岩设备市场份额全球第一。', region: '欧美', lang: '多语言' },
+  // ── 游戏与电竞 ──
+  { name: 'Steam', url: 'https://store.steampowered.com', category: 'games', desc: '全球最大的 PC 游戏数字发行平台，集购买、下载、创意工坊与社区于一体。', region: '欧美', lang: '多语言' },
+  { name: 'Epic Games Store', url: 'https://store.epicgames.com', category: 'games', desc: '以每周免费游戏与较低平台抽成著称的 PC 游戏商店，《堡垒之夜》发行方运营。', region: '欧美', lang: '多语言' },
+  { name: 'PlayStation', url: 'https://www.playstation.com', category: 'games', desc: '索尼 PlayStation 官方站点，PS5 主机、游戏阵容与 PlayStation Plus 会员入口。', region: '日本', lang: '多语言' },
+  { name: 'Xbox', url: 'https://www.xbox.com', category: 'games', desc: '微软 Xbox 官方站点，主机、Xbox Game Pass 订阅与云游戏服务入口。', region: '欧美', lang: '多语言' },
+  { name: 'Nintendo', url: 'https://www.nintendo.com', category: 'games', desc: '任天堂官方站点，Switch 主机、第一方游戏与 Nintendo Switch Online 服务。', region: '日本', lang: '多语言' },
+  { name: 'itch.io', url: 'https://itch.io', category: 'games', desc: '独立游戏开发者的大本营，大量实验性小品、同人作品与游戏开发素材在此发布。', region: '欧美', lang: '英文' },
+  { name: 'GOG.com', url: 'https://www.gog.com', category: 'games', desc: '主打无 DRM 的老游戏与经典 PC 作品，兼容旧硬件做得尤其好。', region: '欧美', lang: '英文' },
+  { name: 'IGN', url: 'https://www.ign.com', category: 'games', desc: '全球老牌游戏媒体，提供游戏评测、攻略、预告片与行业新闻。', region: '欧美', lang: '英文' },
+  { name: '游民星空', url: 'https://www.gamersky.com', category: 'games', desc: '中文老牌游戏媒体，单机游戏资讯、评测与攻略集中地。', region: '中国', lang: '中文' },
+  { name: '4399', url: 'https://www.4399.com', category: 'games', desc: '中文网页小游戏聚合平台，一代人的 Flash 小游戏记忆。', region: '中国', lang: '中文' },
+
+  // ── 音乐与音频 ──
+  { name: 'Spotify', url: 'https://www.spotify.com', category: 'music', desc: '全球用户规模最大的音乐流媒体服务，曲库与歌单生态最完整。', region: '全球', lang: '多语言' },
+  { name: 'Apple Music', url: 'https://music.apple.com', category: 'music', desc: '苹果官方音乐流媒体，与 iOS、Siri 与 HomePod 深度整合。', region: '欧美', lang: '多语言' },
+  { name: 'SoundCloud', url: 'https://soundcloud.com', category: 'music', desc: '独立音乐人与 DJ 的音频社区，上传、分享与发现原创曲目的重镇。', region: '欧美', lang: '英文' },
+  { name: '网易云音乐', url: 'https://music.163.com', category: 'music', desc: '中文音乐社区与流媒体平台，以歌单、乐评与推荐算法见长。', region: '中国', lang: '中文' },
+  { name: 'QQ音乐', url: 'https://y.qq.com', category: 'music', desc: '腾讯旗下音乐流媒体，华语与国际曲库规模居国内前列。', region: '中国', lang: '中文' },
+  { name: '酷狗音乐', url: 'https://www.kugou.com', category: 'music', desc: '国内老牌数字音乐平台，曲库庞大，用户基数深厚。', region: '中国', lang: '中文' },
+  { name: 'Melon', url: 'https://www.melon.com', category: 'music', desc: '韩国最大音乐流媒体与榜单平台，韩流音乐成绩的官方风向标。', region: '韩国', lang: '韩文' },
+  { name: 'LINE MUSIC', url: 'https://music.line.me', category: 'music', desc: '日本主流音乐流媒体，与 LINE 社交生态打通。', region: '日本', lang: '日文' },
+  { name: 'Bandcamp', url: 'https://bandcamp.com', category: 'music', desc: '独立音乐人的直营售卖平台，买专辑的钱大部分直达创作者。', region: '欧美', lang: '英文' },
+  { name: 'Last.fm', url: 'https://www.last.fm', category: 'music', desc: '老牌音乐记录与推荐社区，记录你听过的每一首歌。', region: '欧美', lang: '英文' },
+
+  // ── 汽车 ──
+  { name: '汽车之家', url: 'https://www.autohome.com.cn', category: 'auto', desc: '国内最大的汽车资讯与导购平台，车型参数、报价与论坛口碑齐全。', region: '中国', lang: '中文' },
+  { name: '懂车帝', url: 'https://www.dongchedi.com', category: 'auto', desc: '字节跳动旗下汽车平台，主打实测、直播看车与短视频内容。', region: '中国', lang: '中文' },
+  { name: '易车', url: 'https://www.yiche.com', category: 'auto', desc: '国内老牌汽车垂直网站，报价、导购与经销商信息覆盖广。', region: '中国', lang: '中文' },
+  { name: 'Kelley Blue Book', url: 'https://www.kbb.com', category: 'auto', desc: '美国汽车估价权威，新车与二手车报价、估值参考。', region: '欧美', lang: '英文' },
+  { name: 'Autotrader', url: 'https://www.autotrader.com', category: 'auto', desc: '美国大型新车与二手车交易信息平台，车源覆盖全国。', region: '欧美', lang: '英文' },
+  { name: 'Mobile.de', url: 'https://www.mobile.de', category: 'auto', desc: '德国最大的车辆交易平台，德国二手车行情风向标。', region: '欧美', lang: '德文' },
+  { name: 'AutoScout24', url: 'https://www.autoscout24.com', category: 'auto', desc: '欧洲跨国汽车交易平台，覆盖二手车与新车上架信息。', region: '欧美', lang: '多语言' },
+  { name: 'CarGurus', url: 'https://www.cargurus.com', category: 'auto', desc: '美国二手车比价平台，用价格分析帮买家判断是否划算。', region: '欧美', lang: '英文' },
+  { name: 'カーセンサー', url: 'https://www.carsensor.net', category: 'auto', desc: '日本二手车信息平台，车源遍及全国。', region: '日本', lang: '日文' },
+  { name: 'Encar', url: 'https://www.encar.com', category: 'auto', desc: '韩国最大的二手车交易平台，车况记录与检车信息齐全。', region: '韩国', lang: '韩文' },
+
+  // ── 体育与赛事 ──
+  { name: 'Bleacher Report', url: 'https://bleacherreport.com', category: 'sports', desc: '美国体育数字媒体，以速度快、娱乐性强的赛事报道著称。', region: '欧美', lang: '英文' },
+  { name: 'Sky Sports', url: 'https://www.skysports.com', category: 'sports', desc: '英国体育媒体巨头，足球、赛车与板球赛事报道覆盖面广。', region: '欧美', lang: '英文' },
+  { name: 'Goal.com', url: 'https://www.goal.com', category: 'sports', desc: '国际足球资讯站点，覆盖全球主要联赛与转会新闻。', region: '全球', lang: '多语言' },
+  { name: '虎扑', url: 'https://www.hupu.com', category: 'sports', desc: '中文男性兴趣社区，篮球、足球与电竞讨论的老牌阵地。', region: '中国', lang: '中文' },
+  { name: '懂球帝', url: 'https://www.dongqiudi.com', category: 'sports', desc: '中文足球资讯与社区平台，赛事资讯与球迷讨论集中地。', region: '中国', lang: '中文' },
+  { name: 'Marca', url: 'https://www.marca.com', category: 'sports', desc: '西班牙发行量最大的体育报纸之一，皇马与西甲报道见长。', region: '欧美', lang: '西班牙文' },
+
+  // ── 健康与医疗 ──
+  { name: 'NHS', url: 'https://www.nhs.uk', category: 'health', desc: '英国国家医疗服务体系官网，权威的医疗指南与就医指引。', region: '欧美', lang: '英文' },
+  { name: 'Cleveland Clinic', url: 'https://my.clevelandclinic.org', category: 'health', desc: '美国著名医疗机构克利夫兰诊所的健康科普与就医信息平台。', region: '欧美', lang: '英文' },
+  { name: 'Medical News Today', url: 'https://www.medicalnewstoday.com', category: 'health', desc: '美国医学科普网站，由医学编辑审核的文章，面向大众。', region: '欧美', lang: '英文' },
+  { name: '微医', url: 'https://www.guahao.com', category: 'health', desc: '国内互联网挂号与在线问诊平台，医院号源与医生资源集中。', region: '中国', lang: '中文' },
+  { name: '春雨医生', url: 'https://www.chunyuyisheng.com', category: 'health', desc: '国内在线问诊与健康咨询平台，提供复诊与轻症咨询。', region: '中国', lang: '中文' },
+
+  // ── 房产与家居 ──
+  { name: 'Zillow', url: 'https://www.zillow.com', category: 'realestate', desc: '美国最大的房产信息平台，房屋估价与挂牌房源覆盖最广。', region: '欧美', lang: '英文' },
+  { name: 'Redfin', url: 'https://www.redfin.com', category: 'realestate', desc: '美国房产经纪与搜索平台，成交数据与较低的佣金见长。', region: '欧美', lang: '英文' },
+  { name: '贝壳找房', url: 'https://www.ke.com', category: 'realestate', desc: '中国最大的房产交易与租赁平台，链家体系的线上入口。', region: '中国', lang: '中文' },
+  { name: 'Rightmove', url: 'https://www.rightmove.co.uk', category: 'realestate', desc: '英国最大的房产信息平台，房源与成交数据最全。', region: '欧美', lang: '英文' },
+
 ];
 
 /** 为每个站点补齐派生字段：稳定唯一 ID、域名、favicon、品牌色 */
